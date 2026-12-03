@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>プロ野球チームを作ろう！ポケットCOMPLETE DX v4</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; background: #14532d; color: #fff; margin: 0; padding: 6px; padding-bottom: 75px; font-size: 13px; }
+  
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes swingBat { 0% { transform: rotate(-20deg); } 50% { transform: rotate(45deg) scale(1.2); } 100% { transform: rotate(0deg); } }
+  @keyframes pitchBall { 0% { transform: translateY(-6px) rotate(0deg); } 50% { transform: translateY(4px) rotate(180deg); } 100% { transform: translateY(-6px) rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .anim-swing { display: inline-block; animation: swingBat 1.6s infinite ease-in-out; }
+  .anim-pitch { display: inline-block; animation: pitchBall 1.2s infinite linear; }
+  .card-enter { animation: fadeIn 0.25s ease-out; }
+
+  .header { background: linear-gradient(180deg, #0f294a, #071324); border: 3px solid #facc15; border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.5); }
+  .team-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #fff; margin-bottom: 3px; text-shadow: 1px 1px 1px #000; border: 1px solid rgba(255,255,255,0.4); }
+  .date-box { background: #fff; color: #0f294a; padding: 3px 7px; border-radius: 5px; font-size: 11px; display: inline-block; }
+  .money-box { color: #fde047; font-size: 13px; text-align: right; }
+  .sub-info { font-size: 10px; color: #bae6fd; margin-top: 2px; }
+  .sound-btn { background: #0d9488; color: #fff; border: 1px solid #fff; border-radius: 5px; padding: 2px 6px; font-size: 10px; margin-left: 4px; cursor: pointer; }
+
+  .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 6px 0; }
+  .nav-btn { padding: 8px 1px; background: linear-gradient(180deg, #f97316, #c2410c); border: 2px solid #fff; border-radius: 8px; color: #fff; font-weight: bold; font-size: 10px; text-shadow: 1px 1px 1px #000; cursor: pointer; }
+  .nav-btn:active { transform: scale(0.94); }
+  .btn-next { background: linear-gradient(180deg, #ef4444, #991b1b); animation: pulse 2s infinite; }
+  .btn-home { background: linear-gradient(180deg, #0d9488, #115e59); }
+  .btn-news { background: linear-gradient(180deg, #2563eb, #1e3a8a); }
+
+  .card { background: #f8fafc; color: #1e293b; border: 3px solid #0f294a; border-radius: 10px; padding: 9px; margin-bottom: 8px; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }
+  .title-bar { background: #0f294a; color: #fff; padding: 5px 8px; border-radius: 5px; font-weight: bold; margin-bottom: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+  .newspaper { background: #fdfbf7; color: #111; border: 2px solid #222; padding: 8px; font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif; box-shadow: 2px 2px 0 #333; margin-bottom: 8px; }
+  .np-masthead { background: #b91c1c; color: #fff; font-weight: 900; font-size: 15px; padding: 3px 8px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 1px; font-family: sans-serif; }
+  .np-headline { font-size: 18px; font-weight: 900; color: #000; border-bottom: 2px solid #000; padding: 5px 0; margin: 4px 0; line-height: 1.25; background: linear-gradient(transparent 65%, #fef08a 65%); }
+  .np-subhead { font-size: 12px; font-weight: bold; color: #b91c1c; margin-bottom: 5px; }
+  .np-body { font-size: 11.5px; line-height: 1.5; color: #222; }
+  .scoreboard { width: 100%; border-collapse: collapse; margin: 6px 0; font-family: monospace; font-size: 11px; background: #064e3b; color: #fff; }
+  .scoreboard th, .scoreboard td { border: 1px solid #34d399; padding: 3px 4px; text-align: center; }
+  .scoreboard th { background: #022c22; color: #fde047; }
+
+  .secretary-box { display: flex; gap: 8px; align-items: center; background: #eff6ff; border: 2px solid #2563eb; border-radius: 8px; padding: 7px; margin-bottom: 8px; }
+  .sec-msg { font-size: 12px; color: #1e3a8a; font-weight: bold; line-height: 1.35; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; margin-bottom: 6px; }
+  .stat-item { background: #e2e8f0; border-radius: 6px; padding: 5px 2px; border: 1px solid #cbd5e1; }
+  .stat-label { font-size: 10px; color: #475569; font-weight: bold; }
+  .stat-val { font-size: 14px; font-weight: bold; color: #0f294a; margin-top: 2px; }
+
+  .rank { font-weight: bold; padding: 1px 5px; border-radius: 3px; color: #fff; display: inline-block; width: 20px; text-align: center; font-size: 11px; }
+  .rank-S { background: #dc2626; } .rank-A { background: #ea580c; } .rank-B { background: #d97706; } .rank-C { background: #0d9488; } .rank-D { background: #2563eb; } .rank-E { background: #64748b; }
+  .tag-ob { background: #f59e0b; color: #000; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold; }
+  .tag-mlb { background: #0284c7; color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold; }
+  .tag-reborn { background: #8b5cf6; color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold; }
+  .tag-growth { background: #334155; color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { background: #cbd5e1; padding: 4px 2px; text-align: left; }
+  td { border-bottom: 1px solid #cbd5e1; padding: 5px 2px; }
+  
+  .btn-sm { background: #0d9488; color: #fff; border: none; padding: 5px 8px; border-radius: 5px; font-weight: bold; font-size: 11px; cursor: pointer; margin: 2px; }
+  .btn-sm:active { transform: scale(0.95); }
+  .btn-red { background: #dc2626; }
+  .btn-blue { background: #2563eb; }
+  .btn-gold { background: #f59e0b; color: #000; }
+  .btn-purple { background: #7c3aed; color: #fff; }
+  .btn-pink { background: #db2777; color: #fff; }
+  .game-box { background: #e2e8f0; border-left: 5px solid #0f294a; padding: 7px; margin-bottom: 6px; border-radius: 4px; font-size: 12px; }
+  .ob-row { background: #fef9c3; }
+  .mlb-row { background: #e0f2fe; }
+  .reborn-row { background: #f3e8ff; }
+
+  .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .team-card { border: 2px solid #334155; border-radius: 8px; padding: 8px; background: #fff; cursor: pointer; text-align: left; }
+  .team-card:active { transform: scale(0.97); }
+
+  .modal-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.82); display: none; justify-content: center; align-items: center; z-index: 999; padding: 10px; overflow-y: auto; }
+  .modal-box { background: #f8fafc; border: 4px solid #facc15; border-radius: 14px; width: 100%; max-width: 400px; padding: 11px; color: #0f172a; box-shadow: 0 10px 30px rgba(0,0,0,0.7); max-height: 92vh; overflow-y: auto; }
+  .player-card-modal { background: linear-gradient(180deg, #1e3a8a, #0f172a); border: 4px solid #facc15; border-radius: 15px; width: 100%; max-width: 360px; padding: 12px; color: #fff; }
+  .pc-header { display: flex; justify-content: space-between; align-items: center; background: #e0f2fe; color: #0c4a6e; padding: 5px 10px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
+  .pc-body { display: flex; gap: 10px; background: #f0f9ff; color: #0c4a6e; padding: 10px; border-radius: 10px; }
+  .pc-face { width: 92px; text-align: center; background: #0f294a; color: #fff; border-radius: 8px; padding: 6px 4px; border: 2px solid #facc15; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .pc-stats { flex: 1; font-size: 12px; font-weight: bold; }
+  .bar-wrap { background: #cbd5e1; height: 9px; border-radius: 5px; overflow: hidden; margin: 2px 0 5px 0; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #dc2626); }
+  textarea { width: 100%; font-size: 11px; padding: 6px; border-radius: 5px; border: 1px solid #94a3b8; height: 85px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+  .ex-wife-box { background: #fdf2f8; border: 1px solid #f472b6; border-radius: 6px; padding: 6px; margin-top: 4px; font-size: 11px; color: #831843; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div id="team-badge" class="team-badge" style="background:#f97316;">球団未選択</div><br>
+    <div class="date-box" id="date-display">1年目 4月 1週 前半</div>
+  </div>
+  <div class="money-box">
+    <div>
+      <span id="money-display">20億0000万円</span>
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊音ON</button>
+    </div>
+    <div class="sub-info" id="fan-display">ファン: 15,000人 | 日本一: 0回</div>
+  </div>
+</div>
+
+<div class="nav-grid">
+  <button class="nav-btn btn-home" onclick="playClick(); showTab('home')">🏠 ホーム</button>
+  <button class="nav-btn btn-next" onclick="nextTurn()">▶ すすめる</button>
+  <button class="nav-btn btn-news" onclick="playClick(); showTab('news')">📰 新聞/SNS</button>
+  <button class="nav-btn" onclick="playClick(); showTab('roster')">⚾ 選手育成</button>
+  <button class="nav-btn" onclick="playClick(); showTab('front')">🤝 編成/MLB</button>
+  <button class="nav-btn" onclick="playClick(); showTab('office')">🏢 経営/記録</button>
+</div>
+
+<div id="main-view"></div>
+
+<div class="modal-bg" id="game-modal" onclick="closeModal(event)">
+  <div id="game-modal-inner"></div>
+</div>
+
+<script>
+// --- Web Audio API 効果音 ---
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("sound-toggle").innerText = soundEnabled ? "🔊音ON" : "🔇消音";
+  if (soundEnabled) playClick();
+}
+function playClick() {
+  if (!soundEnabled) return;
+  initAudio(); if (!audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.05);
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+}
+function playBatHit() {
+  if (!soundEnabled) return;
+  initAudio(); if (!audioCtx) return;
+  const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = 'triangle'; osc.frequency.setValueAtTime(1450, now);
+  osc.frequency.exponentialRampToValueAtTime(300, now + 0.18);
+  gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.22);
+}
+function playFanfare() {
+  if (!soundEnabled) return;
+  initAudio(); if (!audioCtx) return;
+  [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+    const now = audioCtx.currentTime + i * 0.1, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'square'; osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.26);
+  });
+}
+
+// --- 1. 実在12球団＆実在選手フル収録（各12名＝計144名、2026年支配下登録選手を網羅） ---
+const TEAMS_12 = [
+  {
+    id: "G", name: "読売ジャイアンツ", league: "セ", color: "#f97316", money: 35000, fans: 35000, stadium: "東京ドーム",
+    roster: [
+      { name: "戸郷 翔征", pos: "投", age: 26, bat: 35, pow: 30, spd: 55, def: 68, pit: 88, growth: "普通", sal: 18000 },
+      { name: "山﨑 伊織", pos: "投", age: 28, bat: 30, pow: 25, spd: 52, def: 70, pit: 85, growth: "普通", sal: 11000 },
+      { name: "大勢", pos: "投", age: 27, bat: 25, pow: 25, spd: 60, def: 65, pit: 86, growth: "早熟", sal: 11000 },
+      { name: "小笠原 慎之介", pos: "投", age: 29, bat: 34, pow: 28, spd: 52, def: 70, pit: 82, growth: "普通", sal: 9500 },
+      { name: "大城 卓三", pos: "捕", age: 33, bat: 74, pow: 76, spd: 42, def: 76, pit: 20, growth: "晩成", sal: 13000 },
+      { name: "岸田 行倫", pos: "捕", age: 30, bat: 72, pow: 68, spd: 50, def: 82, pit: 20, growth: "普通", sal: 6500 },
+      { name: "吉川 尚輝", pos: "二", age: 31, bat: 80, pow: 62, spd: 86, def: 90, pit: 20, growth: "普通", sal: 14000 },
+      { name: "坂本 勇人", pos: "三", age: 37, bat: 81, pow: 77, spd: 56, def: 82, pit: 20, growth: "晩成", sal: 28000 },
+      { name: "門脇 誠", pos: "遊", age: 25, bat: 72, pow: 54, spd: 84, def: 88, pit: 20, growth: "早熟", sal: 5500 },
+      { name: "丸 佳浩", pos: "外", age: 37, bat: 80, pow: 75, spd: 60, def: 78, pit: 20, growth: "晩成", sal: 22000 },
+      { name: "浅野 翔吾", pos: "外", age: 22, bat: 73, pow: 78, spd: 78, def: 74, pit: 20, growth: "早熟", sal: 3800 },
+      { name: "長野 久義", pos: "外", age: 41, bat: 74, pow: 66, spd: 50, def: 72, pit: 20, growth: "晩成", sal: 5000 }
+    ]
+  },
+  {
+    id: "T", name: "阪神タイガース", league: "セ", color: "#eab308", money: 32000, fans: 42000, stadium: "阪神甲子園球場",
+    roster: [
+      { name: "才木 浩人", pos: "投", age: 27, bat: 30, pow: 25, spd: 52, def: 66, pit: 89, growth: "普通", sal: 12000 },
+      { name: "村上 頌樹", pos: "投", age: 28, bat: 35, pow: 28, spd: 56, def: 72, pit: 86, growth: "晩成", sal: 10000 },
+      { name: "桐敷 拓馬", pos: "投", age: 27, bat: 25, pow: 20, spd: 55, def: 68, pit: 84, growth: "普通", sal: 7500 },
+      { name: "坂本 誠志郎", pos: "捕", age: 32, bat: 66, pow: 54, spd: 48, def: 88, pit: 20, growth: "晩成", sal: 7500 },
+      { name: "伏見 寅威", pos: "捕", age: 36, bat: 71, pow: 60, spd: 46, def: 82, pit: 20, growth: "晩成", sal: 6000 },
+      { name: "大山 悠輔", pos: "一", age: 31, bat: 81, pow: 85, spd: 60, def: 82, pit: 20, growth: "晩成", sal: 25000 },
+      { name: "中野 拓夢", pos: "二", age: 30, bat: 80, pow: 52, spd: 88, def: 85, pit: 20, growth: "普通", sal: 15000 },
+      { name: "佐藤 輝明", pos: "三", age: 27, bat: 76, pow: 91, spd: 76, def: 68, pit: 20, growth: "普通", sal: 18000 },
+      { name: "木浪 聖也", pos: "遊", age: 32, bat: 73, pow: 54, spd: 70, def: 80, pit: 20, growth: "晩成", sal: 7200 },
+      { name: "近本 光司", pos: "外", age: 31, bat: 87, pow: 68, spd: 94, def: 90, pit: 20, growth: "普通", sal: 28000 },
+      { name: "森下 翔太", pos: "外", age: 26, bat: 80, pow: 84, spd: 74, def: 76, pit: 20, growth: "早熟", sal: 9500 },
+      { name: "前川 右京", pos: "外", age: 23, bat: 76, pow: 72, spd: 64, def: 70, pit: 20, growth: "早熟", sal: 3500 }
+    ]
+  },
+  {
+    id: "DB", name: "横浜DeNAベイスターズ", league: "セ", color: "#2563eb", money: 24000, fans: 28000, stadium: "横浜スタジアム",
+    roster: [
+      { name: "東 克樹", pos: "投", age: 30, bat: 35, pow: 25, spd: 54, def: 74, pit: 89, growth: "普通", sal: 17000 },
+      { name: "ジャクソン", pos: "投", age: 30, bat: 30, pow: 30, spd: 55, def: 66, pit: 84, growth: "普通", sal: 12000, foreign: true },
+      { name: "森原 康平", pos: "投", age: 34, bat: 25, pow: 20, spd: 50, def: 68, pit: 82, growth: "晩成", sal: 8500 },
+      { name: "庄司 陽斗", pos: "投", age: 23, bat: 30, pow: 25, spd: 56, def: 68, pit: 76, growth: "早熟", sal: 2800 },
+      { name: "古市 尊", pos: "捕", age: 24, bat: 64, pow: 50, spd: 58, def: 78, pit: 20, growth: "普通", sal: 2400 },
+      { name: "オースティン", pos: "一", age: 34, bat: 88, pow: 91, spd: 58, def: 72, pit: 20, growth: "晩成", sal: 22000, foreign: true },
+      { name: "牧 秀悟", pos: "二", age: 28, bat: 86, pow: 88, spd: 64, def: 76, pit: 20, growth: "早熟", sal: 23000 },
+      { name: "宮﨑 敏郎", pos: "三", age: 37, bat: 89, pow: 81, spd: 40, def: 72, pit: 20, growth: "晩成", sal: 20000 },
+      { name: "森 敬斗", pos: "遊", age: 24, bat: 71, pow: 56, spd: 88, def: 78, pit: 20, growth: "早熟", sal: 4200 },
+      { name: "佐野 恵太", pos: "外", age: 31, bat: 83, pow: 76, spd: 54, def: 68, pit: 20, growth: "晩成", sal: 16000 },
+      { name: "桑原 将志", pos: "外", age: 32, bat: 75, pow: 64, spd: 84, def: 88, pit: 20, growth: "普通", sal: 11000 },
+      { name: "濱 将乃介", pos: "外", age: 26, bat: 68, pow: 54, spd: 82, def: 74, pit: 20, growth: "普通", sal: 2500 }
+    ]
+  },
+  {
+    id: "C", name: "広島東洋カープ", league: "セ", color: "#dc2626", money: 20000, fans: 26000, stadium: "マツダスタジアム",
+    roster: [
+      { name: "森下 暢仁", pos: "投", age: 28, bat: 42, pow: 35, spd: 58, def: 74, pit: 86, growth: "普通", sal: 14000 },
+      { name: "床田 寛樹", pos: "投", age: 31, bat: 38, pow: 30, spd: 52, def: 72, pit: 85, growth: "晩成", sal: 12000 },
+      { name: "栗林 良吏", pos: "投", age: 30, bat: 25, pow: 20, spd: 55, def: 70, pit: 87, growth: "普通", sal: 12500 },
+      { name: "坂倉 将吾", pos: "捕", age: 28, bat: 82, pow: 76, spd: 60, def: 78, pit: 20, growth: "普通", sal: 13500 },
+      { name: "堂林 翔太", pos: "一", age: 34, bat: 72, pow: 74, spd: 64, def: 72, pit: 20, growth: "晩成", sal: 6800 },
+      { name: "菊池 涼介", pos: "二", age: 36, bat: 74, pow: 62, spd: 76, def: 94, pit: 20, growth: "晩成", sal: 21000 },
+      { name: "小園 海斗", pos: "三", age: 26, bat: 83, pow: 68, spd: 82, def: 80, pit: 20, growth: "早熟", sal: 9000 },
+      { name: "矢野 雅哉", pos: "遊", age: 27, bat: 71, pow: 50, spd: 86, def: 95, pit: 20, growth: "普通", sal: 5200 },
+      { name: "秋山 翔吾", pos: "外", age: 38, bat: 81, pow: 65, spd: 70, def: 82, pit: 20, growth: "晩成", sal: 15000 },
+      { name: "末包 昇大", pos: "外", age: 30, bat: 75, pow: 85, spd: 56, def: 68, pit: 20, growth: "晩成", sal: 6000 },
+      { name: "野間 峻祥", pos: "外", age: 33, bat: 76, pow: 60, spd: 84, def: 80, pit: 20, growth: "晩成", sal: 8000 },
+      { name: "田村 俊介", pos: "外", age: 23, bat: 72, pow: 74, spd: 64, def: 72, pit: 20, growth: "早熟", sal: 2600 }
+    ]
+  },
+  {
+    id: "S", name: "東京ヤクルトスワローズ", league: "セ", color: "#16a34a", money: 21000, fans: 22000, stadium: "明治神宮野球場",
+    roster: [
+      { name: "高橋 奎二", pos: "投", age: 29, bat: 30, pow: 25, spd: 58, def: 68, pit: 81, growth: "普通", sal: 7500 },
+      { name: "吉村 貢司郎", pos: "投", age: 28, bat: 32, pow: 25, spd: 55, def: 70, pit: 82, growth: "普通", sal: 6000 },
+      { name: "西舘 昂汰", pos: "投", age: 24, bat: 28, pow: 22, spd: 56, def: 68, pit: 76, growth: "早熟", sal: 2500 },
+      { name: "中村 悠平", pos: "捕", age: 36, bat: 70, pow: 56, spd: 48, def: 86, pit: 20, growth: "晩成", sal: 14000 },
+      { name: "川端 慎吾", pos: "一", age: 39, bat: 76, pow: 52, spd: 48, def: 72, pit: 20, growth: "晩成", sal: 4500 },
+      { name: "オスナ", pos: "一", age: 33, bat: 79, pow: 83, spd: 52, def: 76, pit: 20, growth: "普通", sal: 15000, foreign: true },
+      { name: "山田 哲人", pos: "二", age: 33, bat: 77, pow: 81, spd: 78, def: 80, pit: 20, growth: "早熟", sal: 28000 },
+      { name: "長岡 秀樹", pos: "遊", age: 24, bat: 82, pow: 64, spd: 78, def: 86, pit: 20, growth: "早熟", sal: 8000 },
+      { name: "サンタナ", pos: "外", age: 33, bat: 86, pow: 86, spd: 54, def: 66, pit: 20, growth: "普通", sal: 16000, foreign: true },
+      { name: "塩見 泰隆", pos: "外", age: 33, bat: 78, pow: 76, spd: 88, def: 84, pit: 20, growth: "晩成", sal: 11000 },
+      { name: "並木 秀尊", pos: "外", age: 27, bat: 68, pow: 48, spd: 92, def: 82, pit: 20, growth: "普通", sal: 3200 },
+      { name: "丸山 和郁", pos: "外", age: 27, bat: 74, pow: 50, spd: 88, def: 82, pit: 20, growth: "普通", sal: 4200 }
+    ]
+  },
+  {
+    id: "D", name: "中日ドラゴンズ", league: "セ", color: "#1d4ed8", money: 22000, fans: 25000, stadium: "バンテリンドーム",
+    roster: [
+      { name: "髙橋 宏斗", pos: "投", age: 24, bat: 32, pow: 28, spd: 60, def: 72, pit: 93, growth: "早熟", sal: 12000 },
+      { name: "松山 晋也", pos: "投", age: 26, bat: 25, pow: 20, spd: 56, def: 68, pit: 87, growth: "早熟", sal: 6500 },
+      { name: "杉浦 稔大", pos: "投", age: 34, bat: 28, pow: 22, spd: 50, def: 68, pit: 78, growth: "晩成", sal: 5500 },
+      { name: "木下 拓哉", pos: "捕", age: 34, bat: 68, pow: 62, spd: 45, def: 82, pit: 20, growth: "晩成", sal: 6800 },
+      { name: "石橋 康太", pos: "捕", age: 26, bat: 68, pow: 64, spd: 50, def: 80, pit: 20, growth: "普通", sal: 3200 },
+      { name: "田中 幹也", pos: "二", age: 25, bat: 73, pow: 46, spd: 90, def: 88, pit: 20, growth: "早熟", sal: 4000 },
+      { name: "高橋 周平", pos: "三", age: 32, bat: 74, pow: 68, spd: 54, def: 78, pit: 20, growth: "普通", sal: 6500 },
+      { name: "石川 昂弥", pos: "三", age: 25, bat: 74, pow: 79, spd: 56, def: 68, pit: 20, growth: "晩成", sal: 4800 },
+      { name: "村松 開人", pos: "遊", age: 25, bat: 74, pow: 50, spd: 80, def: 80, pit: 20, growth: "普通", sal: 4000 },
+      { name: "細川 成也", pos: "外", age: 28, bat: 83, pow: 89, spd: 60, def: 72, pit: 20, growth: "晩成", sal: 9500 },
+      { name: "岡林 勇希", pos: "外", age: 24, bat: 82, pow: 55, spd: 91, def: 90, pit: 20, growth: "早熟", sal: 8500 },
+      { name: "大島 洋平", pos: "外", age: 41, bat: 76, pow: 52, spd: 62, def: 78, pit: 20, growth: "晩成", sal: 8000 }
+    ]
+  },
+  {
+    id: "H", name: "福岡ソフトバンクホークス", league: "パ", color: "#f59e0b", money: 40000, fans: 36000, stadium: "みずほPayPayドーム",
+    roster: [
+      { name: "有原 航平", pos: "投", age: 33, bat: 30, pow: 25, spd: 50, def: 72, pit: 87, growth: "晩成", sal: 24000 },
+      { name: "モイネロ", pos: "投", age: 30, bat: 30, pow: 25, spd: 62, def: 74, pit: 92, growth: "普通", sal: 28000, foreign: true },
+      { name: "オスナ", pos: "投", age: 31, bat: 25, pow: 20, spd: 55, def: 70, pit: 89, growth: "早熟", sal: 28000, foreign: true },
+      { name: "山本 祐大", pos: "捕", age: 27, bat: 76, pow: 65, spd: 56, def: 84, pit: 20, growth: "晩成", sal: 7000 },
+      { name: "海野 隆司", pos: "捕", age: 29, bat: 66, pow: 54, spd: 54, def: 84, pit: 20, growth: "普通", sal: 4200 },
+      { name: "山川 穂高", pos: "一", age: 34, bat: 76, pow: 94, spd: 40, def: 68, pit: 20, growth: "晩成", sal: 26000 },
+      { name: "牧原 大成", pos: "二", age: 33, bat: 75, pow: 58, spd: 84, def: 84, pit: 20, growth: "晩成", sal: 10000 },
+      { name: "栗原 陵矢", pos: "三", age: 29, bat: 82, pow: 80, spd: 68, def: 78, pit: 20, growth: "普通", sal: 12000 },
+      { name: "今宮 健太", pos: "遊", age: 34, bat: 75, pow: 66, spd: 72, def: 90, pit: 20, growth: "晩成", sal: 20000 },
+      { name: "近藤 健介", pos: "外", age: 32, bat: 94, pow: 86, spd: 66, def: 80, pit: 20, growth: "晩成", sal: 32000 },
+      { name: "柳田 悠岐", pos: "外", age: 37, bat: 85, pow: 89, spd: 70, def: 74, pit: 20, growth: "晩成", sal: 32000 },
+      { name: "周東 佑京", pos: "外", age: 30, bat: 74, pow: 52, spd: 99, def: 86, pit: 20, growth: "普通", sal: 10000 }
+    ]
+  },
+  {
+    id: "F", name: "北海道日本ハムファイターズ", league: "パ", color: "#0284c7", money: 25000, fans: 27000, stadium: "エスコンフィールド",
+    roster: [
+      { name: "伊藤 大海", pos: "投", age: 28, bat: 32, pow: 25, spd: 58, def: 74, pit: 90, growth: "普通", sal: 15000 },
+      { name: "山﨑 福也", pos: "投", age: 33, bat: 48, pow: 40, spd: 52, def: 72, pit: 83, growth: "晩成", sal: 14000 },
+      { name: "田中 正義", pos: "投", age: 31, bat: 25, pow: 20, spd: 56, def: 66, pit: 83, growth: "晩成", sal: 7000 },
+      { name: "田宮 裕涼", pos: "捕", age: 25, bat: 78, pow: 56, spd: 76, def: 80, pit: 20, growth: "早熟", sal: 5000 },
+      { name: "郡司 裕也", pos: "捕", age: 28, bat: 77, pow: 72, spd: 54, def: 74, pit: 20, growth: "晩成", sal: 5200 },
+      { name: "清宮 幸太郎", pos: "一", age: 27, bat: 77, pow: 85, spd: 56, def: 68, pit: 20, growth: "晩成", sal: 7500 },
+      { name: "野村 佑希", pos: "一", age: 26, bat: 75, pow: 80, spd: 58, def: 72, pit: 20, growth: "普通", sal: 6000 },
+      { name: "上川畑 大悟", pos: "二", age: 29, bat: 71, pow: 48, spd: 76, def: 84, pit: 20, growth: "普通", sal: 4800 },
+      { name: "水野 達稀", pos: "遊", age: 25, bat: 73, pow: 62, spd: 80, def: 80, pit: 20, growth: "早熟", sal: 4200 },
+      { name: "万波 中正", pos: "外", age: 26, bat: 77, pow: 90, spd: 80, def: 90, pit: 20, growth: "早熟", sal: 10500 },
+      { name: "水谷 瞬", pos: "外", age: 25, bat: 80, pow: 76, spd: 70, def: 70, pit: 20, growth: "普通", sal: 5500 },
+      { name: "レイエス", pos: "外", age: 31, bat: 78, pow: 90, spd: 52, def: 66, pit: 20, growth: "普通", sal: 14000, foreign: true }
+    ]
+  },
+  {
+    id: "M", name: "千葉ロッテマリーンズ", league: "パ", color: "#1e293b", money: 21000, fans: 23000, stadium: "ZOZOマリンスタジアム",
+    roster: [
+      { name: "小島 和哉", pos: "投", age: 29, bat: 30, pow: 25, spd: 52, def: 70, pit: 84, growth: "普通", sal: 11000 },
+      { name: "種市 篤暉", pos: "投", age: 27, bat: 28, pow: 25, spd: 55, def: 68, pit: 85, growth: "普通", sal: 9500 },
+      { name: "益田 直也", pos: "投", age: 36, bat: 25, pow: 20, spd: 48, def: 70, pit: 82, growth: "晩成", sal: 16000 },
+      { name: "佐藤 都志也", pos: "捕", age: 28, bat: 78, pow: 66, spd: 62, def: 80, pit: 20, growth: "普通", sal: 7500 },
+      { name: "ソト", pos: "一", age: 37, bat: 78, pow: 86, spd: 44, def: 70, pit: 20, growth: "晩成", sal: 14000, foreign: true },
+      { name: "藤岡 裕大", pos: "二", age: 32, bat: 74, pow: 58, spd: 74, def: 80, pit: 20, growth: "晩成", sal: 8200 },
+      { name: "中村 奨吾", pos: "三", age: 33, bat: 73, pow: 66, spd: 70, def: 82, pit: 20, growth: "普通", sal: 15000 },
+      { name: "友杉 篤輝", pos: "遊", age: 25, bat: 73, pow: 46, spd: 86, def: 82, pit: 20, growth: "早熟", sal: 4500 },
+      { name: "ポランコ", pos: "外", age: 34, bat: 74, pow: 88, spd: 56, def: 62, pit: 20, growth: "普通", sal: 15000, foreign: true },
+      { name: "髙部 瑛斗", pos: "外", age: 28, bat: 79, pow: 52, spd: 92, def: 86, pit: 20, growth: "普通", sal: 6200 },
+      { name: "角中 勝也", pos: "外", age: 39, bat: 78, pow: 62, spd: 48, def: 68, pit: 20, growth: "晩成", sal: 6000 },
+      { name: "荻野 貴司", pos: "外", age: 40, bat: 75, pow: 54, spd: 80, def: 78, pit: 20, growth: "晩成", sal: 6500 }
+    ]
+  },
+  {
+    id: "E", name: "東北楽天ゴールデンイーグルス", league: "パ", color: "#881337", money: 23000, fans: 22000, stadium: "楽天モバイルパーク",
+    roster: [
+      { name: "早川 隆久", pos: "投", age: 28, bat: 30, pow: 25, spd: 55, def: 72, pit: 86, growth: "普通", sal: 10000 },
+      { name: "岸 孝之", pos: "投", age: 41, bat: 28, pow: 22, spd: 46, def: 72, pit: 80, growth: "晩成", sal: 15000 },
+      { name: "則本 昂大", pos: "投", age: 35, bat: 30, pow: 28, spd: 54, def: 72, pit: 85, growth: "晩成", sal: 22000 },
+      { name: "田中 千晴", pos: "投", age: 25, bat: 28, pow: 22, spd: 54, def: 68, pit: 76, growth: "普通", sal: 2600 },
+      { name: "太田 光", pos: "捕", age: 29, bat: 64, pow: 54, spd: 52, def: 84, pit: 20, growth: "普通", sal: 4500 },
+      { name: "浅村 栄斗", pos: "一", age: 35, bat: 80, pow: 86, spd: 54, def: 74, pit: 20, growth: "晩成", sal: 30000 },
+      { name: "小深田 大翔", pos: "二", age: 30, bat: 74, pow: 50, spd: 90, def: 82, pit: 20, growth: "普通", sal: 8500 },
+      { name: "鈴木 大地", pos: "三", age: 36, bat: 75, pow: 58, spd: 58, def: 78, pit: 20, growth: "晩成", sal: 13000 },
+      { name: "村林 一輝", pos: "遊", age: 28, bat: 74, pow: 58, spd: 78, def: 84, pit: 20, growth: "晩成", sal: 6000 },
+      { name: "辰己 涼介", pos: "外", age: 29, bat: 84, pow: 68, spd: 88, def: 96, pit: 20, growth: "普通", sal: 12000 },
+      { name: "小郷 裕哉", pos: "外", age: 29, bat: 76, pow: 66, spd: 86, def: 82, pit: 20, growth: "晩成", sal: 6500 },
+      { name: "佐藤 直樹", pos: "外", age: 28, bat: 68, pow: 56, spd: 88, def: 82, pit: 20, growth: "普通", sal: 3200 }
+    ]
+  },
+  {
+    id: "B", name: "オリックス・バファローズ", league: "パ", color: "#1e1b4b", money: 26000, fans: 24000, stadium: "京セラドーム大阪",
+    roster: [
+      { name: "宮城 大弥", pos: "投", age: 25, bat: 35, pow: 28, spd: 56, def: 74, pit: 90, growth: "早熟", sal: 16000 },
+      { name: "山下 舜平大", pos: "投", age: 24, bat: 30, pow: 30, spd: 58, def: 68, pit: 86, growth: "早熟", sal: 6500 },
+      { name: "平野 佳寿", pos: "投", age: 42, bat: 25, pow: 20, spd: 42, def: 70, pit: 80, growth: "晩成", sal: 14000 },
+      { name: "若月 健矢", pos: "捕", age: 31, bat: 70, pow: 56, spd: 54, def: 90, pit: 20, growth: "晩成", sal: 9000 },
+      { name: "森 友哉", pos: "捕", age: 30, bat: 85, pow: 82, spd: 62, def: 76, pit: 20, growth: "早熟", sal: 26000 },
+      { name: "頓宮 裕真", pos: "一", age: 29, bat: 77, pow: 82, spd: 48, def: 70, pit: 20, growth: "晩成", sal: 7500 },
+      { name: "太田 椋", pos: "二", age: 25, bat: 76, pow: 64, spd: 74, def: 78, pit: 20, growth: "早熟", sal: 5200 },
+      { name: "宗 佑磨", pos: "三", age: 30, bat: 75, pow: 64, spd: 78, def: 86, pit: 20, growth: "普通", sal: 8500 },
+      { name: "紅林 弘太郎", pos: "遊", age: 24, bat: 77, pow: 74, spd: 66, def: 84, pit: 20, growth: "早熟", sal: 8000 },
+      { name: "西川 龍馬", pos: "外", age: 31, bat: 86, pow: 70, spd: 76, def: 76, pit: 20, growth: "普通", sal: 20000 },
+      { name: "杉本 裕太郎", pos: "外", age: 35, bat: 72, pow: 86, spd: 60, def: 70, pit: 20, growth: "晩成", sal: 9000 },
+      { name: "麦谷 祐介", pos: "外", age: 24, bat: 73, pow: 58, spd: 86, def: 76, pit: 20, growth: "早熟", sal: 3200 }
+    ]
+  },
+  {
+    id: "L", name: "埼玉西武ライオンズ", league: "パ", color: "#1e3a8a", money: 22000, fans: 21000, stadium: "ベルーナドーム",
+    roster: [
+      { name: "髙橋 光成", pos: "投", age: 29, bat: 30, pow: 28, spd: 52, def: 70, pit: 83, growth: "普通", sal: 15000 },
+      { name: "平良 海馬", pos: "投", age: 26, bat: 32, pow: 30, spd: 54, def: 72, pit: 88, growth: "早熟", sal: 15000 },
+      { name: "森脇 亮介", pos: "投", age: 34, bat: 25, pow: 20, spd: 50, def: 68, pit: 80, growth: "晩成", sal: 6000 },
+      { name: "古賀 悠斗", pos: "捕", age: 26, bat: 69, pow: 59, spd: 54, def: 82, pit: 20, growth: "普通", sal: 4800 },
+      { name: "中村 剛也", pos: "一", age: 42, bat: 71, pow: 87, spd: 36, def: 68, pit: 20, growth: "晩成", sal: 14000 },
+      { name: "外崎 修汰", pos: "二", age: 33, bat: 75, pow: 70, spd: 82, def: 86, pit: 20, growth: "晩成", sal: 15000 },
+      { name: "佐藤 龍世", pos: "三", age: 29, bat: 75, pow: 68, spd: 62, def: 74, pit: 20, growth: "晩成", sal: 4500 },
+      { name: "源田 壮亮", pos: "遊", age: 33, bat: 76, pow: 48, spd: 84, def: 96, pit: 20, growth: "晩成", sal: 20000 },
+      { name: "西川 愛也", pos: "外", age: 27, bat: 74, pow: 60, spd: 82, def: 82, pit: 20, growth: "晩成", sal: 4200 },
+      { name: "蛭間 拓哉", pos: "外", age: 25, bat: 72, pow: 68, spd: 76, def: 74, pit: 20, growth: "普通", sal: 3800 },
+      { name: "若林 楽人", pos: "外", age: 28, bat: 71, pow: 56, spd: 88, def: 80, pit: 20, growth: "普通", sal: 4000 },
+      { name: "茶野 篤政", pos: "外", age: 27, bat: 70, pow: 52, spd: 82, def: 76, pit: 20, growth: "普通", sal: 3000 }
+    ]
+  }
+];
+
+// --- 2. 実在OBレジェンド選手データベース（松坂大輔・清原和博・中村紀洋ら追加・全72名） ---
+const OB_LEGENDS = [
+  // 投手 (22名)
+  { name: "松坂 大輔", pos: "投", bat: 68, pow: 66, spd: 62, def: 78, pit: 96, growth: "早熟", salary: 17500, title: "平成の怪物・108キロスローカーブ" },
+  { name: "沢村 栄治", pos: "投", bat: 55, pow: 55, spd: 60, def: 78, pit: 99, growth: "早熟", salary: 19000, title: "伝説の剛速球投手" },
+  { name: "金田 正一", pos: "投", bat: 65, pow: 68, spd: 60, def: 78, pit: 99, growth: "早熟", salary: 18500, title: "前人未到の400勝" },
+  { name: "稲尾 和久", pos: "投", bat: 62, pow: 58, spd: 64, def: 82, pit: 98, growth: "早熟", salary: 17500, title: "神様・仏様・稲尾様" },
+  { name: "江夏 豊", pos: "投", bat: 60, pow: 62, spd: 55, def: 75, pit: 97, growth: "普通", salary: 16500, title: "史上最高の奪三振王" },
+  { name: "江川 卓", pos: "投", bat: 52, pow: 50, spd: 55, def: 76, pit: 96, growth: "早熟", salary: 16000, title: "昭和の怪物" },
+  { name: "山田 久志", pos: "投", bat: 45, pow: 40, spd: 55, def: 80, pit: 96, growth: "晩成", salary: 15500, title: "史上最高のサブマリン" },
+  { name: "村田 兆治", pos: "投", bat: 50, pow: 55, spd: 58, def: 74, pit: 95, growth: "晩成", salary: 15000, title: "マサカリ投法" },
+  { name: "鈴木 啓示", pos: "投", bat: 52, pow: 54, spd: 52, def: 75, pit: 95, growth: "普通", salary: 15000, title: "草魂317勝左腕" },
+  { name: "北別府 学", pos: "投", bat: 48, pow: 40, spd: 54, def: 82, pit: 93, growth: "普通", salary: 14000, title: "精密機械" },
+  { name: "斎藤 雅樹", pos: "投", bat: 48, pow: 42, spd: 55, def: 78, pit: 95, growth: "晩成", salary: 15500, title: "平成の大エース" },
+  { name: "桑田 真澄", pos: "投", bat: 72, pow: 65, spd: 68, def: 94, pit: 94, growth: "早熟", salary: 15500, title: "KKコンビ・黄金の右腕" },
+  { name: "野茂 英雄", pos: "投", bat: 42, pow: 45, spd: 52, def: 74, pit: 96, growth: "早熟", salary: 17000, title: "トルネード旋風" },
+  { name: "佐々木 主浩", pos: "投", bat: 30, pow: 30, spd: 48, def: 72, pit: 96, growth: "晩成", salary: 16000, title: "大魔神" },
+  { name: "岩瀬 仁紀", pos: "投", bat: 30, pow: 25, spd: 52, def: 76, pit: 95, growth: "晩成", salary: 15500, title: "前人未到の407セーブ" },
+  { name: "藤川 球児", pos: "投", bat: 32, pow: 30, spd: 56, def: 74, pit: 95, growth: "晩成", salary: 15500, title: "火の玉ストレート" },
+  { name: "黒田 博樹", pos: "投", bat: 42, pow: 38, spd: 52, def: 82, pit: 94, growth: "晩成", salary: 15500, title: "男気エース" },
+  { name: "上原 浩治", pos: "投", bat: 45, pow: 40, spd: 56, def: 82, pit: 95, growth: "晩成", salary: 16000, title: "雑草魂・精密機械" },
+  { name: "山本 昌", pos: "投", bat: 40, pow: 35, spd: 45, def: 76, pit: 94, growth: "晩成", salary: 15000, title: "50歳まで投げ抜いたレフティ" },
+  { name: "工藤 公康", pos: "投", bat: 48, pow: 40, spd: 54, def: 80, pit: 93, growth: "晩成", salary: 14500, title: "優勝請負人左腕" },
+  { name: "斉藤 和巳", pos: "投", bat: 40, pow: 38, spd: 55, def: 74, pit: 94, growth: "早熟", salary: 15000, title: "勝率.781の絶対エース" },
+  { name: "杉内 俊哉", pos: "投", bat: 38, pow: 35, spd: 52, def: 76, pit: 92, growth: "普通", salary: 14500, title: "ノーヒットノーラン左腕" },
+
+  // 捕手 (8名)
+  { name: "野村 克也", pos: "捕", bat: 88, pow: 94, spd: 45, def: 95, pit: 25, growth: "晩成", salary: 16500, title: "ID野球の祖・戦後初の三冠王" },
+  { name: "古田 敦也", pos: "捕", bat: 92, pow: 80, spd: 65, def: 98, pit: 20, growth: "晩成", salary: 16000, title: "球界の頭脳" },
+  { name: "城島 健司", pos: "捕", bat: 88, pow: 89, spd: 64, def: 90, pit: 20, growth: "普通", salary: 15500, title: "強打のジョージ" },
+  { name: "阿部 慎之助", pos: "捕", bat: 88, pow: 91, spd: 50, def: 86, pit: 20, growth: "普通", salary: 15500, title: "最高のお捕手" },
+  { name: "谷繁 元信", pos: "捕", bat: 78, pow: 76, spd: 48, def: 92, pit: 20, growth: "晩成", salary: 14500, title: "通算3021試合出場の名捕手" },
+  { name: "伊東 勤", pos: "捕", bat: 76, pow: 72, spd: 64, def: 94, pit: 20, growth: "普通", salary: 13500, title: "黄金時代の司令塔" },
+  { name: "里崎 智也", pos: "捕", bat: 80, pow: 78, spd: 52, def: 86, pit: 20, growth: "晩成", salary: 13000, title: "日本一の扇の要" },
+  { name: "田淵 幸一", pos: "捕", bat: 82, pow: 95, spd: 46, def: 74, pit: 20, growth: "早熟", salary: 15000, title: "474本塁打の豪快スラッガー" },
+
+  // 内野手 (22名)
+  { name: "清原 和博", pos: "一", bat: 86, pow: 96, spd: 60, def: 76, pit: 20, growth: "早熟", salary: 16500, title: "525本塁打・KKの番長" },
+  { name: "中村 紀洋", pos: "三", bat: 82, pow: 95, spd: 52, def: 86, pit: 20, growth: "普通", salary: 15500, title: "豪快フォロースルー・404本塁打" },
+  { name: "王 貞治", pos: "一", bat: 96, pow: 99, spd: 62, def: 84, pit: 30, growth: "晩成", salary: 19500, title: "世界のホームラン王(868本)" },
+  { name: "落合 博満", pos: "一", bat: 98, pow: 96, spd: 58, def: 76, pit: 20, growth: "晩成", salary: 18500, title: "史上唯一の三度三冠王" },
+  { name: "ブーマー", pos: "一", bat: 92, pow: 94, spd: 52, def: 72, pit: 20, growth: "普通", salary: 15000, title: "外国人初の三冠王", foreign: true },
+  { name: "バース", pos: "一", bat: 96, pow: 95, spd: 50, def: 70, pit: 20, growth: "普通", salary: 16500, title: "史上最強の助っ人", foreign: true },
+  { name: "カブレラ", pos: "一", bat: 84, pow: 98, spd: 55, def: 68, pit: 20, growth: "普通", salary: 15000, title: "怪力55本塁打", foreign: true },
+  { name: "高木 守道", pos: "二", bat: 86, pow: 74, spd: 88, def: 94, pit: 20, growth: "普通", salary: 14500, title: "バックトスの名手" },
+  { name: "篠塚 和典", pos: "二", bat: 92, pow: 68, spd: 76, def: 92, pit: 20, growth: "普通", salary: 14000, title: "芸術的バットコントロール" },
+  { name: "ローズ", pos: "二", bat: 95, pow: 86, spd: 72, def: 82, pit: 20, growth: "普通", salary: 15500, title: "マシンガン打線の核", foreign: true },
+  { name: "井口 資仁", pos: "二", bat: 84, pow: 82, spd: 84, def: 86, pit: 20, growth: "普通", salary: 14500, title: "走攻守揃った二塁手" },
+  { name: "仁志 敏久", pos: "二", bat: 80, pow: 68, spd: 82, def: 88, pit: 20, growth: "普通", salary: 13000, title: "切り込み隊長セカンド" },
+  { name: "長嶋 茂雄", pos: "三", bat: 95, pow: 92, spd: 78, def: 88, pit: 25, growth: "普通", salary: 19000, title: "ミスタープロ野球" },
+  { name: "衣笠 祥雄", pos: "三", bat: 85, pow: 90, spd: 82, def: 84, pit: 20, growth: "普通", salary: 14500, title: "連続試合出場の鉄人" },
+  { name: "掛布 雅之", pos: "三", bat: 88, pow: 91, spd: 62, def: 84, pit: 20, growth: "早熟", salary: 15000, title: "ミスタータイガース" },
+  { name: "小笠原 道大", pos: "三", bat: 92, pow: 90, spd: 72, def: 80, pit: 20, growth: "晩成", salary: 15500, title: "フルスイングの侍" },
+  { name: "松井 稼頭央", pos: "遊", bat: 88, pow: 84, spd: 95, def: 88, pit: 20, growth: "普通", salary: 15500, title: "トリプルスリー遊撃手" },
+  { name: "鳥谷 敬", pos: "遊", bat: 85, pow: 70, spd: 80, def: 90, pit: 20, growth: "晩成", salary: 14000, title: "虎の鉄人ショート" },
+  { name: "石井 琢朗", pos: "遊", bat: 86, pow: 62, spd: 84, def: 86, pit: 20, growth: "晩成", salary: 14000, title: "2432安打のリードオフマン" },
+  { name: "池山 隆寛", pos: "遊", bat: 78, pow: 88, spd: 74, def: 78, pit: 20, growth: "早熟", salary: 13500, title: "ブンブン丸" },
+  { name: "野村 謙二郎", pos: "遊", bat: 84, pow: 72, spd: 88, def: 82, pit: 20, growth: "普通", salary: 14000, title: "2000本安打＆200盗塁" },
+  { name: "立浪 和義", pos: "遊", bat: 88, pow: 72, spd: 72, def: 86, pit: 20, growth: "晩成", salary: 15500, title: "ミスタードラゴンズ・2480安打" },
+
+  // 外野手 (20名)
+  { name: "イチロー", pos: "外", bat: 99, pow: 78, spd: 98, def: 96, pit: 45, growth: "早熟", salary: 19500, title: "世界的安打製造機" },
+  { name: "松井 秀喜", pos: "外", bat: 91, pow: 97, spd: 68, def: 76, pit: 20, growth: "普通", salary: 17500, title: "ゴジラ" },
+  { name: "張本 勲", pos: "外", bat: 97, pow: 90, spd: 82, def: 74, pit: 20, growth: "早熟", salary: 17000, title: "3085安打の安打製造機" },
+  { name: "山本 浩二", pos: "外", bat: 89, pow: 94, spd: 76, def: 88, pit: 20, growth: "晩成", salary: 16000, title: "ミスター赤ヘル" },
+  { name: "福本 豊", pos: "外", bat: 88, pow: 68, spd: 99, def: 92, pit: 20, growth: "早熟", salary: 15000, title: "世界の盗塁王(1065盗塁)" },
+  { name: "門田 博光", pos: "外", bat: 86, pow: 96, spd: 54, def: 68, pit: 20, growth: "晩成", salary: 15500, title: "不惑の二冠王" },
+  { name: "秋山 幸二", pos: "外", bat: 84, pow: 92, spd: 92, def: 94, pit: 20, growth: "普通", salary: 16000, title: "メジャー級身体能力" },
+  { name: "前田 智徳", pos: "外", bat: 94, pow: 82, spd: 70, def: 80, pit: 20, growth: "早熟", salary: 14500, title: "孤高の天才打者" },
+  { name: "金本 知憲", pos: "外", bat: 86, pow: 90, spd: 78, def: 76, pit: 20, growth: "晩成", salary: 15500, title: "アニキ・連続フルイニング" },
+  { name: "高橋 由伸", pos: "外", bat: 90, pow: 88, spd: 72, def: 86, pit: 20, growth: "早熟", salary: 15000, title: "天才アーチスト" },
+  { name: "新庄 剛志", pos: "外", bat: 76, pow: 80, spd: 86, def: 98, pit: 40, growth: "普通", salary: 14000, title: "球界のエンターテイナー" },
+  { name: "福留 孝介", pos: "外", bat: 87, pow: 84, spd: 72, def: 88, pit: 20, growth: "晩成", salary: 15000, title: "日米通算2450安打" },
+  { name: "和田 一浩", pos: "外", bat: 88, pow: 86, spd: 52, def: 72, pit: 20, growth: "晩成", salary: 14500, title: "ベンちゃん・2050安打" },
+  { name: "青木 宣親", pos: "外", bat: 94, pow: 68, spd: 86, def: 84, pit: 20, growth: "普通", salary: 15000, title: "日米通算2700安打" },
+  { name: "内川 聖一", pos: "外", bat: 95, pow: 76, spd: 60, def: 72, pit: 20, growth: "晩成", salary: 14500, title: "右打者史上最高打率.378" },
+  { name: "糸井 嘉男", pos: "外", bat: 88, pow: 80, spd: 92, def: 86, pit: 45, growth: "晩成", salary: 14500, title: "超人" },
+  { name: "稲葉 篤紀", pos: "外", bat: 85, pow: 78, spd: 70, def: 86, pit: 20, growth: "晩成", salary: 14500, title: "チャンスに強い侍" },
+  { name: "谷 佳知", pos: "外", bat: 86, pow: 72, spd: 76, def: 84, pit: 20, growth: "普通", salary: 14000, title: "2305安打の好打者" },
+  { name: "緒方 孝市", pos: "外", bat: 80, pow: 76, spd: 92, def: 90, pit: 20, growth: "普通", salary: 13500, title: "盗塁王3度の俊足外野手" },
+  { name: "坪井 智哉", pos: "外", bat: 88, pow: 56, spd: 74, def: 76, pit: 20, growth: "早熟", salary: 12500, title: "天才バットマン" }
+];
+
+// --- 3. 過去・現在の日本人メジャーリーガー（MLB獲得＆元嫁プロフィール収録） ---
+const MLB_STARS = [
+  // 現役MLB (2026年時点)
+  { name: "大谷 翔平", era: "現役MLB", team: "ドジャース", pos: "投", bat: 97, pow: 99, spd: 92, def: 78, pit: 96, growth: "早熟", salary: 25000, fee: 18000, exWifeInfo: "※既婚（元嫁なし・妻は元バスケ選手の田中真美子さん）" },
+  { name: "山本 由伸", era: "現役MLB", team: "ドジャース", pos: "投", bat: 35, pow: 30, spd: 58, def: 76, pit: 96, growth: "早熟", salary: 22000, fee: 16000, exWifeInfo: "※公表されている元嫁情報なし" },
+  { name: "佐々木 朗希", era: "現役MLB", team: "ドジャース", pos: "投", bat: 30, pow: 28, spd: 60, def: 72, pit: 94, growth: "早熟", salary: 18000, fee: 14000, exWifeInfo: "※公表されている元嫁情報なし" },
+  { name: "ダルビッシュ 有", era: "現役MLB", team: "パドレス", pos: "投", bat: 42, pow: 38, spd: 54, def: 78, pit: 95, growth: "普通", salary: 21000, fee: 15000, exWifeInfo: "元嫁：紗栄子（2007年結婚・2012年離婚／現妻は聖子さん）" },
+  { name: "今永 昇太", era: "現役MLB", team: "カブス", pos: "投", bat: 34, pow: 28, spd: 56, def: 74, pit: 91, growth: "普通", salary: 18500, fee: 13500, exWifeInfo: "※公表されている元嫁情報なし" },
+  { name: "鈴木 誠也", era: "現役MLB", team: "カブス", pos: "外", bat: 88, pow: 90, spd: 76, def: 84, pit: 20, growth: "普通", salary: 19500, fee: 14000, exWifeInfo: "※既婚（元嫁なし・妻は元新体操選手の畠山愛理さん）" },
+  { name: "千賀 滉大", era: "現役MLB", team: "メッツ", pos: "投", bat: 32, pow: 28, spd: 56, def: 74, pit: 92, growth: "晩成", salary: 18000, fee: 13000, exWifeInfo: "※公表されている元嫁情報なし" },
+  { name: "菊池 雄星", era: "現役MLB", team: "エンゼルス", pos: "投", bat: 30, pow: 25, spd: 55, def: 72, pit: 88, growth: "普通", salary: 17000, fee: 12000, exWifeInfo: "※既婚（元嫁なし・妻は元アナウンサーの深津瑠美さん）" },
+  { name: "吉田 正尚", era: "現役MLB", team: "レッドソックス", pos: "外", bat: 91, pow: 82, spd: 66, def: 74, pit: 20, growth: "普通", salary: 18000, fee: 12500, exWifeInfo: "※既婚（元嫁なし）" },
+  { name: "菅野 智之", era: "現役MLB", team: "ロッキーズ", pos: "投", bat: 38, pow: 30, spd: 52, def: 78, pit: 88, growth: "晩成", salary: 16500, fee: 11500, exWifeInfo: "※既婚（元嫁なし・妻はモデルの野崎萌香さん）" },
+  { name: "村上 宗隆", era: "現役MLB", team: "ホワイトソックス", pos: "三", bat: 86, pow: 97, spd: 64, def: 70, pit: 20, growth: "早熟", salary: 21000, fee: 15000, exWifeInfo: "※公表されている元嫁情報なし" },
+  { name: "岡本 和真", era: "現役MLB", team: "ブルージェイズ", pos: "一", bat: 86, pow: 93, spd: 54, def: 80, pit: 20, growth: "普通", salary: 20000, fee: 14500, exWifeInfo: "※既婚（元嫁なし）" },
+  { name: "今井 達也", era: "現役MLB", team: "アストロズ", pos: "投", bat: 30, pow: 25, spd: 58, def: 70, pit: 90, growth: "普通", salary: 17500, fee: 12500, exWifeInfo: "※既婚（元嫁なし・妻は元グラビアアイドルの佐藤さ綾さん）" },
+  { name: "松井 裕樹", era: "現役MLB", team: "パドレス", pos: "投", bat: 28, pow: 22, spd: 56, def: 70, pit: 87, growth: "早熟", salary: 15000, fee: 10500, exWifeInfo: "※既婚（元嫁なし・妻は女優の石橋杏奈さん）" },
+
+  // 歴代・過去MLB
+  { name: "イチロー(MLB)", era: "過去MLB", team: "マリナーズ他", pos: "外", bat: 99, pow: 78, spd: 98, def: 96, pit: 45, growth: "早熟", salary: 19500, fee: 17000, exWifeInfo: "※元嫁なし（妻は元アナウンサーの福島弓子さん）" },
+  { name: "松井 秀喜(MLB)", era: "過去MLB", team: "ヤンキース他", pos: "外", bat: 91, pow: 97, spd: 68, def: 76, pit: 20, growth: "普通", salary: 18000, fee: 15000, exWifeInfo: "※元嫁なし（2008年結婚）" },
+  { name: "野茂 英雄(MLB)", era: "過去MLB", team: "ドジャース他", pos: "投", bat: 42, pow: 45, spd: 52, def: 74, pit: 96, growth: "早熟", salary: 17000, fee: 14000, exWifeInfo: "元嫁：一般女性（1992年結婚・離婚歴あり）" },
+  { name: "黒田 博樹(MLB)", era: "過去MLB", team: "ドジャース/ヤンキース", pos: "投", bat: 42, pow: 38, spd: 52, def: 82, pit: 94, growth: "晩成", salary: 16500, fee: 13500, exWifeInfo: "※元嫁なし（既婚）" },
+  { name: "上原 浩治(MLB)", era: "過去MLB", team: "Rソックス他", pos: "投", bat: 45, pow: 40, spd: 56, def: 82, pit: 95, growth: "晩成", salary: 16000, fee: 13000, exWifeInfo: "※元嫁なし（2005年結婚）" },
+  { name: "青木 宣親(MLB)", era: "過去MLB", team: "ブルワーズ他", pos: "外", bat: 94, pow: 68, spd: 86, def: 84, pit: 20, growth: "普通", salary: 15500, fee: 12000, exWifeInfo: "※元嫁なし（妻はフリーアナウンサーの佐竹佑紀さん）" },
+  { name: "城島 健司(MLB)", era: "過去MLB", team: "マリナーズ", pos: "捕", bat: 88, pow: 89, spd: 64, def: 90, pit: 20, growth: "普通", salary: 15500, fee: 12500, exWifeInfo: "※元嫁なし（既婚）" },
+  { name: "井口 資仁(MLB)", era: "過去MLB", team: "Wソックス他", pos: "二", bat: 84, pow: 82, spd: 84, def: 86, pit: 20, growth: "普通", salary: 15000, fee: 12000, exWifeInfo: "※元嫁なし（既婚）" },
+  { name: "岩隈 久志(MLB)", era: "過去MLB", team: "マリナーズ", pos: "投", bat: 36, pow: 30, spd: 52, def: 78, pit: 91, growth: "晩成", salary: 15500, fee: 12000, exWifeInfo: "※元嫁なし（2002年結婚）" },
+  { name: "田口 壮(MLB)", era: "過去MLB", team: "カージナルス他", pos: "外", bat: 82, pow: 68, spd: 78, def: 88, pit: 20, growth: "普通", salary: 14000, fee: 10500, exWifeInfo: "※元嫁なし（1997年結婚・妻は元アナウンサーの恵理子さん）" },
+  { name: "新庄 剛志(MLB)", era: "過去MLB", team: "メッツ/ジャイアンツ", pos: "外", bat: 78, pow: 82, spd: 86, def: 98, pit: 40, growth: "普通", salary: 14500, fee: 11000, exWifeInfo: "元嫁：大河内志保（2000年結婚・2007年離婚）" }
+];
+
+// --- 4. 選手カスタムSVGイラスト ---
+function renderPlayerSVG(p, size = 76) {
+  const teamColor = state.team ? state.team.color : "#1e3a8a";
+  const isPitcher = p.pos === "投";
+  const skinColor = p.foreign ? "#f1c27d" : "#ffdbac";
+  const bgGrad = p.ob ? "#fef08a" : (p.mlb ? "#bae6fd" : (p.reborn ? "#e9d5ff" : "#dcfce7"));
+  const iconBadge = p.ob ? "👑" : (p.mlb ? "🇺🇸" : (p.reborn ? "✨" : ""));
+
+  return `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" style="border-radius:10px; background:${bgGrad}; border:2px solid #fff;">
+      <circle cx="50" cy="85" r="45" fill="#16a34a" opacity="0.35"/>
+      <path d="M22,98 Q50,72 78,98 Z" fill="${teamColor}" stroke="#fff" stroke-width="2"/>
+      <path d="M44,76 L50,95 L56,76 Z" fill="#fff"/>
+      <circle cx="50" cy="48" r="21" fill="${skinColor}" stroke="#334155" stroke-width="2"/>
+      <path d="M38,43 L45,45 M55,45 L62,43" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="42" cy="49" r="2.5" fill="#0f172a"/>
+      <circle cx="58" cy="49" r="2.5" fill="#0f172a"/>
+      <path d="M44,58 Q50,63 56,58" stroke="#991b1b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M29,39 Q50,15 71,39 Z" fill="${teamColor}" stroke="#0f172a" stroke-width="2"/>
+      <path d="M26,39 Q50,44 76,38" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="27" r="4" fill="#facc15"/>
+      ${isPitcher 
+        ? `<g class="anim-pitch"><circle cx="80" cy="65" r="8" fill="#fff" stroke="#dc2626" stroke-width="2"/></g>`
+        : `<g class="anim-swing" style="transform-origin: 80px 85px;"><rect x="76" y="42" width="7" height="44" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.5"/></g>`
+      }
+      <text x="6" y="20" font-size="16">${iconBadge}</text>
+    </svg>
+  `;
+}
+
+function renderSecretarySVG() {
+  return `
+    <svg width="48" height="48" viewBox="0 0 100 100" style="border-radius:50%; background:#dbeafe; border:2px solid #facc15; flex-shrink:0;">
+      <path d="M25,45 Q20,85 32,90 L68,90 Q80,85 75,45 Z" fill="#1e293b"/>
+      <path d="M22,98 Q50,74 78,98 Z" fill="#2563eb"/>
+      <path d="M43,78 L50,94 L57,78 Z" fill="#fff"/>
+      <circle cx="50" cy="48" r="20" fill="#ffdbac"/>
+      <path d="M30,42 Q50,24 70,42 Q65,20 50,20 Q35,20 30,42 Z" fill="#1e293b"/>
+      <circle cx="43" cy="48" r="2.3" fill="#0f172a"/>
+      <circle cx="57" cy="48" r="2.3" fill="#0f172a"/>
+      <circle cx="38" cy="53" r="3" fill="#fca5a5" opacity="0.6"/>
+      <circle cx="62" cy="53" r="3" fill="#fca5a5" opacity="0.6"/>
+      <path d="M45,56 Q50,61 55,56" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+// --- ゲーム状態 ---
+let state = {
+  started: false,
+  team: null,
+  year: 1,
+  month: 4,
+  week: 1,
+  half: "前半",
+  money: 20000,
+  fans: 15000,
+  championships: 0,
+  wins: 0,
+  losses: 0,
+  draws: 0,
+  stadiumLevel: 1,
+  facilityLevel: 1,
+  secretaryMsg: "球団を選択してペナントレースを始めましょう！",
+  newspaper: null,
+  history: [],
+  retiredPool: [],
+  tweets: [],
+  players: []
+};
+
+function selectTeam(teamId) {
+  playFanfare();
+  const team = TEAMS_12.find(t => t.id === teamId);
+  state.team = team;
+  state.started = true;
+  state.money = team.money;
+  state.fans = team.fans;
+  state.players = team.roster.map((p, i) => ({
+    id: i + 1,
+    name: p.name,
+    pos: p.pos,
+    age: p.age,
+    bat: p.bat,
+    pow: p.pow,
+    spd: p.spd,
+    def: p.def,
+    pit: p.pit,
+    growth: p.growth,
+    salary: p.sal,
+    ob: false,
+    mlb: false,
+    reborn: false,
+    foreign: !!p.foreign,
+    exWifeInfo: "",
+    seasonHits: 0,
+    seasonHR: 0,
+    seasonWins: 0
+  }));
+
+  const starPlayer = state.players[6] || state.players[0];
+  state.secretaryMsg = `${team.name}のオーナー就任おめでとうございます！${starPlayer.name}選手ら主力メンバーと共に「${team.stadium}」で日本一を目指しましょう！`;
+  state.newspaper = {
+    headline: `${team.name} 新オーナー体制で開幕！`,
+    subhead: `${starPlayer.name}が主力牽引　本拠地${team.stadium}に歓喜の渦`,
+    body: `【スポーツ報知風】${team.league}リーグの${team.name}が新オーナーのもと船出した。全${OB_LEGENDS.length}名のOBレジェンドや過去・現役日本人メジャーリーガーの招聘・補強にも注目が集まる。`,
+    innings: [0,1,0,2,0,0,1,0,0],
+    oppInnings: [0,0,1,0,0,1,0,0,0],
+    oppName: "オープン戦",
+    mvp: starPlayer.name
+  };
+  state.tweets = [
+    { user: `${team.name}公式応援団`, handle: `@${team.id.toLowerCase()}_ouen`, text: `我らが${team.name}の新シーズン開幕！${starPlayer.name}頼んだぞ！！`, likes: 420 },
+    { user: "野球解説者S", handle: "@pro_baseball_eye", text: `OB${OB_LEGENDS.length}名＆MLBスター${MLB_STARS.length}名から誰を補強するか楽しみだ！`, likes: 155 }
+  ];
+  updateHeader();
+  showTab('home');
+}
+
+function getRank(val) {
+  if (val >= 90) return '<span class="rank rank-S">S</span>';
+  if (val >= 80) return '<span class="rank rank-A">A</span>';
+  if (val >= 70) return '<span class="rank rank-B">B</span>';
+  if (val >= 60) return '<span class="rank rank-C">C</span>';
+  if (val >= 50) return '<span class="rank rank-D">D</span>';
+  return '<span class="rank rank-E">E</span>';
+}
+
+function formatMoney(man) {
+  const sign = man < 0 ? "-" : "";
+  const abs = Math.abs(man);
+  const oku = Math.floor(abs / 10000);
+  const rem = abs % 10000;
+  return oku > 0 ? `${sign}${oku}億${String(rem).padStart(4, '0')}万円` : `${sign}${rem}万円`;
+}
+
+function updateHeader() {
+  const badge = document.getElementById("team-badge");
+  if (state.team) {
+    badge.innerText = `${state.team.name} (${state.team.league})`;
+    badge.style.background = state.team.color;
+  }
+  document.getElementById("date-display").innerText = `${state.year}年目 ${state.month}月 ${state.week}週 ${state.half}`;
+  document.getElementById("money-display").innerText = formatMoney(state.money);
+  document.getElementById("fan-display").innerText = `ファン: ${state.fans.toLocaleString()}人 | 日本一: ${state.championships}回`;
+}
+
+function calcTeamPower() {
+  let batSum = 0, pitSum = 0, pitCnt = 0;
+  state.players.forEach(p => {
+    batSum += (p.bat + p.pow + p.spd + p.def) / 4;
+    if (p.pos === "投") { pitSum += p.pit; pitCnt++; }
+  });
+  return {
+    offense: Math.round(batSum / Math.max(1, state.players.length)),
+    defense: Math.round(pitSum / Math.max(1, pitCnt))
+  };
+}
+
+function simulateDetailedMatch(pwr) {
+  const rivals = TEAMS_12.filter(t => t.id !== state.team.id);
+  const opp = rivals[Math.floor(Math.random() * rivals.length)];
+  const myInnings = [], oppInnings = [];
+  let myTotal = 0, oppTotal = 0;
+
+  for (let i = 0; i < 9; i++) {
+    const myRun = Math.random() < (pwr.offense / 235) ? (Math.random() < 0.25 ? 2 : 1) : 0;
+    const oppRun = Math.random() < (0.36 - pwr.defense / 450) ? (Math.random() < 0.22 ? 2 : 1) : 0;
+    myInnings.push(myRun);
+    oppInnings.push(oppRun);
+    myTotal += myRun;
+    oppTotal += oppRun;
+  }
+
+  const batters = state.players.filter(p => p.pos !== "投");
+  const pitchers = state.players.filter(p => p.pos === "投");
+  const mvpBatter = batters[Math.floor(Math.random() * batters.length)] || state.players[0];
+  const mvpPitcher = pitchers[Math.floor(Math.random() * pitchers.length)] || state.players[0];
+
+  batters.forEach(b => {
+    b.seasonHits += Math.floor(Math.random() * 6) + (b.bat > 80 ? 3 : 1);
+    if (Math.random() < (b.pow / 160)) b.seasonHR += 1;
+  });
+  if (myTotal > oppTotal && mvpPitcher) mvpPitcher.seasonWins += 1;
+
+  const isWin = myTotal > oppTotal;
+  const isLose = myTotal < oppTotal;
+  const headline = isWin
+    ? `${mvpBatter.name}爆発！${state.team.name}が${opp.name}に${myTotal}-${oppTotal}で快勝！`
+    : (isLose
+      ? `${state.team.name}痛恨の惜敗…${opp.name}に${myTotal}-${oppTotal}で屈する`
+      : `${state.team.name}と${opp.name}は${myTotal}-${oppTotal}の熱戦ドロー！`);
+
+  const subhead = isWin
+    ? `先発${mvpPitcher.name}が快投！${state.team.stadium}総立ちの勝利`
+    : `あと一本が出ず…次節巻き返しへ首脳陣も危機感`;
+
+  const body = `【注目カード詳細】${state.team.stadium}で行われた${opp.name}戦。${isWin ? `${mvpBatter.name}が決勝打を含む大活躍を見せ、投げては${mvpPitcher.name}が要所を締めた。` : `${opp.name}投手陣の前に打線が決定打を欠き、悔しい結果となった。`}（今週の他5試合を含めた6連戦の結果を反映）`;
+
+  state.newspaper = {
+    headline, subhead, body,
+    innings: myInnings,
+    oppInnings: oppInnings,
+    oppName: opp.name,
+    myTotal, oppTotal,
+    mvp: isWin ? mvpBatter.name : mvpPitcher.name
+  };
+}
+
+function processAgeAndGrowth() {
+  let growthLogs = [];
+  const retiredThisYear = [];
+
+  state.players = state.players.filter(p => {
+    p.age++;
+    let delta = 0;
+
+    if (p.growth === "早熟") {
+      if (p.age <= 24) delta = 4;
+      else if (p.age <= 27) delta = 1;
+      else if (p.age >= 29) delta = -4;
+    } else if (p.growth === "普通") {
+      if (p.age <= 27) delta = 3;
+      else if (p.age <= 31) delta = 1;
+      else if (p.age >= 33) delta = -3;
+    } else if (p.growth === "晩成") {
+      if (p.age <= 25) delta = 1;
+      else if (p.age <= 34) delta = 4;
+      else if (p.age >= 37) delta = -3;
+    }
+
+    if (delta !== 0) {
+      if (p.pos === "投") {
+        p.pit = Math.max(30, Math.min(99, p.pit + delta));
+      } else {
+        p.bat = Math.max(30, Math.min(99, p.bat + delta));
+        p.pow = Math.max(30, Math.min(99, p.pow + delta));
+      }
+      if (delta >= 4) growthLogs.push(`${p.name}(${p.growth})が急成長！`);
+    }
+
+    const retireAge = p.growth === "晩成" ? 43 : (p.growth === "早熟" ? 35 : 38);
+    if (p.age >= retireAge && Math.random() < 0.6) {
+      retiredThisYear.push(p);
+      state.retiredPool.push({
+        name: p.name,
+        pos: p.pos,
+        peakBat: Math.max(75, p.bat + 15),
+        peakPow: Math.max(75, p.pow + 15),
+        peakSpd: p.spd,
+        peakDef: p.def,
+        peakPit: Math.max(75, p.pit + 15),
+        growth: p.growth
+      });
+      return false;
+    }
+    return true;
+  });
+
+  if (retiredThisYear.length > 0) {
+    const names = retiredThisYear.map(r => r.name).join("、");
+    state.tweets.unshift({
+      user: "プロ野球引退速報", handle: "@npb_retire",
+      text: `【惜別】${names}が今季限りで現役引退を発表。数年後の「転生ドラフト」での球界復帰が期待される！`,
+      likes: 640
+    });
+  }
+  return growthLogs;
+}
+
+function nextTurn() {
+  if (!state.started) { alert("先に球団を選択してください！"); return; }
+  playClick();
+  const pwr = calcTeamPower();
+  const isSeason = (state.month >= 4 && state.month <= 10);
+
+  if (isSeason) {
+    simulateDetailedMatch(pwr);
+    let w = 0, l = 0, d = 0;
+    for (let i = 0; i < 6; i++) {
+      const myScore = Math.max(0, Math.round((pwr.offense / 18) + (Math.random() * 5 - 2)));
+      const oppScore = Math.max(0, Math.round(3.8 + (Math.random() * 5 - 2)));
+      if (myScore > oppScore) w++;
+      else if (myScore < oppScore) l++;
+      else d++;
+    }
+    state.wins += w; state.losses += l; state.draws += d;
+    const income = Math.round((state.fans * 0.08) * (1 + state.stadiumLevel * 0.25) + (w * 200));
+    state.money += income;
+    state.fans += (w - l) * 450 + state.stadiumLevel * 150;
+    if (state.fans < 5000) state.fans = 5000;
+
+    if (w >= 4) {
+      playBatHit();
+      state.secretaryMsg = `今週は${w}勝${l}敗${d}分と勝ち越し！入場料収入 +${income}万円！スポーツ新聞も一面です！`;
+      state.tweets.unshift({ user: "熱狂ファン", handle: `@fan_${state.team.id}`, text: `今週${w}勝！${state.newspaper.mvp}が神すぎる！！`, likes: 210 });
+    } else {
+      state.secretaryMsg = `今週の6連戦は${w}勝${l}敗${d}分でした。新聞タブで試合ハイライトを確認できます。`;
+    }
+  } else if (state.month === 11 && state.week === 1 && state.half === "前半") {
+    state.secretaryMsg = "【オフシーズン突入】11月は「本格ドラフト会議」と「FA移籍交渉」の時期です！編成タブへ急ぎましょう！";
+  } else {
+    state.secretaryMsg = "オフシーズン調整中です。特訓・実名トレード・OB＆MLB獲得で来季へ備えましょう！";
+  }
+
+  if (state.half === "前半") {
+    state.half = "後半";
+  } else {
+    state.half = "前半";
+    state.week++;
+    if (state.week > 4) {
+      state.week = 1;
+      state.month++;
+
+      if (state.month === 11) {
+        const total = state.wins + state.losses;
+        const rate = total > 0 ? state.wins / total : 0;
+        let rankText = "Bクラス(4位)";
+        if (rate >= 0.58) {
+          rankText = "リーグ優勝＆日本一！！";
+          state.championships++;
+          state.money += 18000;
+          playFanfare();
+        } else if (rate >= 0.50) {
+          rankText = "Aクラス(2位)";
+          state.money += 6000;
+        }
+        const totalSal = state.players.reduce((s, p) => s + p.salary, 0);
+        state.money -= totalSal;
+        state.history.push(`${state.year}年目: ${state.wins}勝${state.losses}敗${state.draws}分 【${rankText}】 (年俸 -${formatMoney(totalSal)})`);
+        state.secretaryMsg = `シーズン終了！結果は【${rankText}】！年俸総額${formatMoney(totalSal)}を支払いました。`;
+        state.wins = 0; state.losses = 0; state.draws = 0;
+        state.players.forEach(p => { p.seasonHits = 0; p.seasonHR = 0; p.seasonWins = 0; });
+      }
+
+      if (state.month > 12) {
+        state.month = 1;
+        state.year++;
+        const gLogs = processAgeAndGrowth();
+        if (gLogs.length > 0) {
+          state.secretaryMsg = `新年あけましておめでとうございます！春季キャンプで${gLogs[0]}`;
+        }
+      }
+    }
+  }
+
+  updateHeader();
+  showTab(currentTab);
+}
+
+let currentTab = 'home';
+
+function showTab(tab) {
+  currentTab = tab;
+  const view = document.getElementById("main-view");
+
+  if (!state.started) {
+    let cards = TEAMS_12.map(t => {
+      const aces = t.roster.slice(0, 1).map(p => p.name).join("");
+      const stars = t.roster.filter(p => p.pos !== "投").slice(0, 2).map(p => p.name).join("・");
+      return `
+        <div class="team-card" style="border-left: 8px solid ${t.color};" onclick="selectTeam('${t.id}')">
+          <div style="font-weight:bold;font-size:12px;color:#0f172a;">${t.name}</div>
+          <div style="font-size:10px;color:#475569;margin-top:2px;">${t.league} | ${t.stadium}</div>
+          <div style="font-size:10px;color:#1e3a8a;margin-top:2px;">主力: ${aces} / ${stars}</div>
+          <div style="font-size:10px;color:#b45309;font-weight:bold;margin-top:2px;">資金:${formatMoney(t.money)}</div>
+        </div>
+      `;
+    }).join("");
+
+    view.innerHTML = `
+      <div class="card card-enter">
+        <div class="title-bar"><span>⚾ 球団オーナー就任：実在12球団・全員実名</span></div>
+        <div style="font-size:11px;color:#334155;margin-bottom:6px;">指揮を執る球団をタップしてください（12球団実在選手・OB${OB_LEGENDS.length}名・MLB${MLB_STARS.length}名を完全収録）</div>
+        <div class="team-grid">${cards}</div>
+      </div>
+    `;
+    return;
+  }
+
+  const pwr = calcTeamPower();
+
+  if (tab === 'home') {
+    const np = state.newspaper;
+    view.innerHTML = `
+      <div class="card card-enter">
+        <div class="title-bar"><span>📋 秘書レポート</span><span>${state.team.stadium}</span></div>
+        <div class="secretary-box">
+          ${renderSecretarySVG()}
+          <div class="sec-msg">${state.secretaryMsg}</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item"><div class="stat-label">今季成績</div><div class="stat-val">${state.wins}勝 ${state.losses}敗</div></div>
+          <div class="stat-item"><div class="stat-label">チーム打撃</div><div class="stat-val">${pwr.offense} ${getRank(pwr.offense)}</div></div>
+          <div class="stat-item"><div class="stat-label">チーム投手</div><div class="stat-val">${pwr.defense} ${getRank(pwr.defense)}</div></div>
+        </div>
+      </div>
+      ${np ? `
+        <div class="newspaper card-enter">
+          <div class="np-masthead"><span>日刊やきゅつくスポーツ</span><span>${state.year}年${state.month}月号</span></div>
+          <div class="np-headline">${np.headline}</div>
+          <div class="np-subhead">${np.subhead}</div>
+          <div class="np-body">${np.body}</div>
+        </div>
+      ` : ''}
+    `;
+  } else if (tab === 'news') {
+    const np = state.newspaper;
+    let scoreHtml = "";
+    if (np && np.myTotal !== undefined) {
+      scoreHtml = `
+        <table class="scoreboard">
+          <tr><th>チーム</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>計</th></tr>
+          <tr><td>${np.oppName.slice(0,4)}</td>${np.oppInnings.map(r => `<td>${r}</td>`).join("")}<td style="color:#fde047;font-weight:bold;">${np.oppTotal}</td></tr>
+          <tr><td>${state.team.name.slice(0,4)}</td>${np.innings.map(r => `<td>${r}</td>`).join("")}<td style="color:#fde047;font-weight:bold;">${np.myTotal}</td></tr>
+        </table>
+      `;
+    }
+    let tweetsHtml = state.tweets.slice(0, 8).map(t => `
+      <div style="background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:7px;margin-bottom:5px;">
+        <div style="font-size:11px;font-weight:bold;">${t.user} <span style="color:#64748b;font-weight:normal;">${t.handle}</span></div>
+        <div style="font-size:12px;margin:3px 0;">${t.text}</div>
+        <div style="font-size:10px;color:#e11d48;">♥ ${t.likes}</div>
+      </div>
+    `).join("");
+
+    view.innerHTML = `
+      <div class="newspaper card-enter">
+        <div class="np-masthead"><span>★ スポーツ新聞一面ハイライト ★</span><span>特別版</span></div>
+        <div class="np-headline">${np ? np.headline : "開幕直前特集！"}</div>
+        <div class="np-subhead">${np ? np.subhead : ""}</div>
+        ${scoreHtml}
+        <div class="np-body">${np ? np.body : ""}</div>
+      </div>
+      <div class="card">
+        <div class="title-bar"><span>𝕏 球界SNSタイムライン</span></div>
+        ${tweetsHtml}
+      </div>
+    `;
+  } else if (tab === 'roster') {
+    let rows = state.players.map(p => {
+      const rowCls = p.ob ? 'ob-row' : (p.mlb ? 'mlb-row' : (p.reborn ? 'reborn-row' : ''));
+      const tags = `${p.ob ? '<span class="tag-ob">OB</span> ' : ''}${p.mlb ? '<span class="tag-mlb">MLB</span> ' : ''}${p.reborn ? '<span class="tag-reborn">転生</span> ' : ''}<span class="tag-growth">${p.growth}</span>`;
+      return `
+        <tr class="${rowCls}">
+          <td style="width:36px;">${renderPlayerSVG(p, 34)}</td>
+          <td>
+            <a href="javascript:void(0)" onclick="openPlayerDetail(${p.id})" style="color:#0f294a;font-weight:bold;text-decoration:none;">${p.name}</a><br>
+            ${tags}
+          </td>
+          <td>${p.pos}<br><span style="font-size:10px;">${p.age}歳</span></td>
+          <td>${getRank(p.bat)}</td>
+          <td>${getRank(p.pow)}</td>
+          <td>${getRank(p.pit)}</td>
+          <td><button class="btn-sm" onclick="trainPlayer(${p.id})">特訓<br>500万</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    view.innerHTML = `
+      <div class="card card-enter">
+        <div class="title-bar"><span>⚾ 支配下選手一覧・特訓</span><span>${state.players.length}名</span></div>
+        <div style="font-size:10px;color:#475569;margin-bottom:4px;">※名前タップで詳細能力＆今季個人成績・元嫁メモ表示</div>
+        <table>
+          <tr><th>顔</th><th>選手名/タイプ</th><th>守/歳</th><th>ミ</th><th>パ</th><th>投</th><th>育成</th></tr>
+          ${rows}
+        </table>
+      </div>
+    `;
+  } else if (tab === 'front') {
+    view.innerHTML = `
+      <div class="card card-enter">
+        <div class="title-bar"><span>👑 実在OBレジェンド招聘 (全${OB_LEGENDS.length}名収録)</span></div>
+        <div class="game-box">
+          <strong>松坂大輔・清原和博・中村紀洋・王貞治・長嶋茂雄・イチロー・松井秀喜ら全${OB_LEGENDS.length}名</strong><br>
+          守備位置別フィルターで検索して獲得できます！<br>
+          <button class="btn-sm btn-gold" onclick="openOBModal('ALL')">OB名鑑を見る (全${OB_LEGENDS.length}名 / 1億2,000万円)</button>
+        </div>
+      </div>
+
+      <div class="card card-enter">
+        <div class="title-bar"><span>🇺🇸 過去・現在 日本人メジャーリーガー ＆ 元嫁情報 (全${MLB_STARS.length}名)</span></div>
+        <div class="game-box">
+          <strong>大谷翔平・山本由伸・佐々木朗希・ダルビッシュ有・今永・鈴木誠也・イチロー・松井秀喜・野茂英雄・新庄剛志ほか</strong><br>
+          MLBスター選手の獲得と、各選手の「元嫁」プロフィール一覧を確認できます！<br>
+          <button class="btn-sm btn-blue" onclick="openMLBModal('ALL')">MLB選手を獲得する</button>
+          <button class="btn-sm btn-pink" onclick="openExWifeModal()">元嫁情報一覧を見る</button>
+        </div>
+      </div>
+
+      <div class="card card-enter">
+        <div class="title-bar"><span>🎓 ドラフト会議 ＆ 実名トレード・FA</span></div>
+        <div class="game-box">
+          <strong>ドラフト会議（転生OB＆次世代スター）</strong><br>
+          <button class="btn-sm btn-red" onclick="openDraftModal()">ドラフト会場へ</button>
+          <button class="btn-sm btn-blue" onclick="openTradeModal()">12球団トレード</button>
+          <button class="btn-sm btn-purple" onclick="openFAModal()">FA市場</button>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'office') {
+    let histHtml = state.history.length ? state.history.map(h => `<li>${h}</li>`).join("") : "<li>まだ年度記録はありません。</li>";
+    view.innerHTML = `
+      <div class="card card-enter">
+        <div class="title-bar"><span>🏟️ 球団施設投資</span></div>
+        <div class="game-box">
+          <strong>${state.team.stadium} 増築 (現在 Lv.${state.stadiumLevel})</strong><br>
+          <button class="btn-sm btn-gold" onclick="upgradeFacility('stadium', 3000)">投資 (3,000万円)</button>
+        </div>
+        <div class="game-box">
+          <strong>二軍練習場・科学トレーニング設備 (現在 Lv.${state.facilityLevel})</strong><br>
+          <button class="btn-sm btn-blue" onclick="upgradeFacility('facility', 2500)">投資 (2,500万円)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title-bar"><span>🏆 球団史 ＆ セーブ/CSV</span></div>
+        <ul style="padding-left:18px;margin:4px 0 8px 0;font-size:11px;">${histHtml}</ul>
+        <button class="btn-sm btn-blue" onclick="saveGame()">セーブ</button>
+        <button class="btn-sm" onclick="loadGame()">ロード</button>
+        <button class="btn-sm btn-gold" onclick="exportCSV()">選手CSV出力</button>
+        <textarea id="csv-box" placeholder="CSV出力結果" style="margin-top:6px;"></textarea>
+      </div>
+    `;
+  }
+}
+
+function trainPlayer(id) {
+  if (state.money < 500) { alert("資金不足です！(必要: 500万円)"); return; }
+  playBatHit();
+  state.money -= 500;
+  const p = state.players.find(x => x.id === id);
+  const growthBonus = p.growth === "早熟" && p.age <= 24 ? 2 : (p.growth === "晩成" && p.age >= 26 ? 2 : 0);
+  const boost = 2 + state.facilityLevel + growthBonus;
+  if (p.pos === "投") {
+    p.pit = Math.min(99, p.pit + boost);
+  } else {
+    p.bat = Math.min(99, p.bat + boost);
+    p.pow = Math.min(99, p.pow + boost);
+    p.spd = Math.min(99, p.spd + Math.floor(boost / 2));
+  }
+  state.secretaryMsg = `${p.name}選手が個別特訓！(${p.growth}タイプ補正で能力大幅UP！)`;
+  updateHeader();
+  showTab('roster');
+}
+
+function openPlayerDetail(id) {
+  playClick();
+  const p = state.players.find(x => x.id === id);
+  if (!p) return;
+  const inner = document.getElementById("game-modal-inner");
+  inner.innerHTML = `
+    <div class="player-card-modal card-enter">
+      <div class="pc-header">
+        <span>${p.name} (${p.pos} / ${p.age}歳)</span>
+        <span>${p.growth}型</span>
+      </div>
+      <div class="pc-body">
+        <div class="pc-face">
+          ${renderPlayerSVG(p, 74)}
+          <div style="font-size:10px;margin-top:4px;color:#fde047;">年俸 ${formatMoney(p.salary)}</div>
+        </div>
+        <div class="pc-stats">
+          <div>ミート: ${p.bat} ${getRank(p.bat)}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.bat}%"></div></div>
+          <div>パワー: ${p.pow} ${getRank(p.pow)}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.pow}%"></div></div>
+          <div>走力: ${p.spd} ${getRank(p.spd)}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.spd}%"></div></div>
+          <div>守備: ${p.def} ${getRank(p.def)}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.def}%"></div></div>
+          <div>投手力: ${p.pit} ${getRank(p.pit)}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.pit}%"></div></div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.15);border-radius:8px;padding:6px;margin-top:8px;font-size:11px;text-align:center;">
+        今季成績：${p.pos === "投" ? `${p.seasonWins}勝` : `${p.seasonHits}安打 / ${p.seasonHR}本塁打`}
+      </div>
+      ${p.exWifeInfo ? `<div class="ex-wife-box">${p.exWifeInfo}</div>` : ''}
+      <div style="text-align:center;margin-top:8px;">
+        <button class="btn-sm btn-red" onclick="hideModal()">閉じる</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+// --- 過去・現在 日本人メジャーリーガー獲得モーダル ---
+function openMLBModal(eraFilter = 'ALL') {
+  playClick();
+  const list = eraFilter === 'ALL' ? MLB_STARS : MLB_STARS.filter(m => m.era === eraFilter);
+  const ownedNames = new Set(state.players.map(p => p.name));
+
+  let html = list.map(m => {
+    const idx = MLB_STARS.indexOf(m);
+    const owned = ownedNames.has(m.name);
+    return `
+      <div class="game-box" style="background:#e0f2fe;border-left-color:#0284c7;padding:6px;">
+        <div style="font-weight:bold;font-size:12px;">🇺🇸 ${m.name} (${m.pos}) <span style="font-size:10px;color:#0369a1;">[${m.era} / ${m.team}]</span></div>
+        <div style="font-size:11px;margin:2px 0;">ミ:${getRank(m.bat)} パ:${getRank(m.pow)} 走:${getRank(m.spd)} 投:${getRank(m.pit)} | 移籍金:${formatMoney(m.fee)}</div>
+        <div style="font-size:10px;color:#831843;margin-bottom:3px;">${m.exWifeInfo}</div>
+        ${owned
+          ? `<span style="font-size:10px;color:#16a34a;font-weight:bold;">✔ 自軍に在籍中</span>`
+          : `<button class="btn-sm btn-blue" onclick="signMLB(${idx})">MLB獲得する (${formatMoney(m.fee)})</button>`
+        }
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar"><span>🇺🇸 日本人メジャーリーガー名鑑</span><span>資金:${formatMoney(state.money)}</span></div>
+      <div class="filter-bar">
+        <button class="btn-sm ${eraFilter==='ALL'?'btn-red':''}" onclick="openMLBModal('ALL')">全員(${MLB_STARS.length})</button>
+        <button class="btn-sm ${eraFilter==='現役MLB'?'btn-red':''}" onclick="openMLBModal('現役MLB')">現役MLB</button>
+        <button class="btn-sm ${eraFilter==='過去MLB'?'btn-red':''}" onclick="openMLBModal('過去MLB')">過去MLB</button>
+      </div>
+      <div style="max-height:330px;overflow-y:auto;">${html}</div>
+      <div style="text-align:center;margin-top:6px;"><button class="btn-sm" onclick="hideModal()">閉じる</button></div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+function signMLB(idx) {
+  const m = MLB_STARS[idx];
+  if (state.money < m.fee) { alert(`資金が足りません！(必要: ${formatMoney(m.fee)})`); return; }
+  playFanfare();
+  state.money -= m.fee;
+  state.players.push({
+    id: Date.now(), name: m.name, pos: m.pos, age: 27,
+    bat: m.bat, pow: m.pow, spd: m.spd, def: m.def, pit: m.pit,
+    growth: m.growth, salary: m.salary, ob: false, mlb: true, reborn: false, foreign: false,
+    exWifeInfo: m.exWifeInfo,
+    seasonHits: 0, seasonHR: 0, seasonWins: 0
+  });
+  state.tweets.unshift({ user: "MLB移籍速報", handle: "@mlb_jp_news", text: `【衝撃獲得】${m.name}（${m.team}）が${state.team.name}へ電撃入団！！`, likes: 1820 });
+  alert(`🇺🇸 「${m.name}」の獲得に成功しました！`);
+  hideModal();
+  updateHeader();
+  showTab('roster');
+}
+
+// --- 日本人メジャーリーガー「元嫁」一覧モーダル ---
+function openExWifeModal() {
+  playClick();
+  let rows = MLB_STARS.map(m => `
+    <div class="ex-wife-box">
+      <strong>${m.name}</strong> <span style="font-size:10px;color:#475569;">(${m.era} / ${m.team})</span><br>
+      ${m.exWifeInfo}
+    </div>
+  `).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar" style="background:#831843;"><span>💍 日本人メジャーリーガー 元嫁情報一覧</span></div>
+      <div style="font-size:10px;color:#475569;margin-bottom:4px;">※公開情報に基づく元嫁・婚姻状況メモです</div>
+      <div style="max-height:360px;overflow-y:auto;">${rows}</div>
+      <div style="text-align:center;margin-top:8px;"><button class="btn-sm" onclick="hideModal()">閉じる</button></div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+// --- 本格ドラフト会議 ---
+let draftCandidates = [];
+function openDraftModal() {
+  playClick();
+  const growths = ["早熟", "普通", "晩成"];
+  const positions = ["投", "捕", "一", "二", "三", "遊", "外"];
+  const firsts = ["宗山", "金丸", "西川", "渡部", "中村", "石塚", "麦谷", "今朝丸", "藤田", "寺地"];
+  const lasts = [" 塁", " 夢斗", " 史礁", " 聖弥", " 優斗", " 裕惺", " 祐介", " 裕喜", " 琉生", " 隆成"];
+
+  draftCandidates = [];
+  if (state.retiredPool.length > 0) {
+    const r = state.retiredPool[0];
+    draftCandidates.push({
+      name: `${r.name}(転生)`, pos: r.pos, age: 18,
+      bat: Math.max(55, r.peakBat - 22), pow: Math.max(55, r.peakPow - 22),
+      spd: r.peakSpd, def: r.peakDef, pit: Math.max(55, r.peakPit - 22),
+      growth: r.growth, salary: 1500, contract: 4000, rivals: 3, reborn: true
+    });
+  } else {
+    const ob = OB_LEGENDS[Math.floor(Math.random() * OB_LEGENDS.length)];
+    draftCandidates.push({
+      name: `${ob.name}(転生)`, pos: ob.pos, age: 18,
+      bat: Math.max(60, ob.bat - 22), pow: Math.max(60, ob.pow - 22),
+      spd: ob.spd, def: ob.def, pit: Math.max(60, ob.pit - 22),
+      growth: ob.growth, salary: 1500, contract: 5000, rivals: 4, reborn: true
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const pos = positions[Math.floor(Math.random() * positions.length)];
+    const rivals = Math.floor(Math.random() * 3) + 1;
+    const base = 54 + rivals * 5;
+    draftCandidates.push({
+      name: firsts[Math.floor(Math.random() * firsts.length)] + lasts[Math.floor(Math.random() * lasts.length)],
+      pos, age: 18,
+      bat: base + Math.floor(Math.random() * 12),
+      pow: base + Math.floor(Math.random() * 14),
+      spd: base + Math.floor(Math.random() * 14),
+      def: base + Math.floor(Math.random() * 12),
+      pit: pos === "投" ? base + 12 : 20,
+      growth: growths[i % 3],
+      salary: 1200,
+      contract: 2000 + rivals * 800,
+      rivals,
+      reborn: false
+    });
+  }
+
+  let listHtml = draftCandidates.map((c, idx) => `
+    <div class="game-box" style="${c.reborn ? 'background:#f3e8ff;border-left-color:#7c3aed;' : ''}">
+      <div style="display:flex;justify-content:space-between;font-weight:bold;">
+        <span>${c.name} (${c.pos}/18歳) <span class="tag-growth">${c.growth}</span></span>
+        <span style="color:#dc2626;">競合:${c.rivals}球団</span>
+      </div>
+      <div style="font-size:11px;margin:3px 0;">ミ:${getRank(c.bat)} パ:${getRank(c.pow)} 走:${getRank(c.spd)} 投:${getRank(c.pit)} | 契約金:${formatMoney(c.contract)}</div>
+      <button class="btn-sm btn-red" onclick="pickDraft(${idx})">1位指名して抽選する！</button>
+    </div>
+  `).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar"><span>🎓 プロ野球ドラフト会議</span><span>資金:${formatMoney(state.money)}</span></div>
+      ${listHtml}
+      <div style="text-align:center;"><button class="btn-sm" onclick="hideModal()">会場を出る</button></div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+function pickDraft(idx) {
+  const c = draftCandidates[idx];
+  if (state.money < c.contract) { alert("契約金の資金が足りません！"); return; }
+  const winChance = 1 / c.rivals;
+  if (Math.random() <= winChance) {
+    playFanfare();
+    state.money -= c.contract;
+    const newP = { id: Date.now(), ...c, ob: false, mlb: false, foreign: false, exWifeInfo: "", seasonHits: 0, seasonHR: 0, seasonWins: 0 };
+    state.players.push(newP);
+    if (c.reborn && state.retiredPool.length > 0) state.retiredPool.shift();
+    state.tweets.unshift({ user: "ドラフト速報", handle: "@npb_draft", text: `【交渉権獲得！】${state.team.name}が${c.rivals}球団競合の末、${c.name}を引き当てた！！`, likes: 920 });
+    alert(`🎉 交渉権獲得！！「${c.name}」の入団が決定しました！`);
+    hideModal();
+    updateHeader();
+    showTab('roster');
+  } else {
+    playClick();
+    alert(`😭 抽選外れ…他球団が「${c.name}」の交渉権を獲得しました。`);
+    hideModal();
+  }
+}
+
+// --- 実在OBレジェンド全72名獲得モーダル（フィルター機能付き） ---
+function openOBModal(filterPos = 'ALL') {
+  playClick();
+  const filtered = filterPos === 'ALL'
+    ? OB_LEGENDS
+    : (filterPos === '内'
+      ? OB_LEGENDS.filter(o => ["一", "二", "三", "遊"].includes(o.pos))
+      : OB_LEGENDS.filter(o => o.pos === filterPos));
+
+  const ownedNames = new Set(state.players.map(p => p.name));
+
+  let html = filtered.map((ob) => {
+    const globalIdx = OB_LEGENDS.indexOf(ob);
+    const alreadyOwned = ownedNames.has(ob.name);
+    return `
+      <div class="game-box" style="background:#fef9c3;border-left-color:#eab308;padding:6px;">
+        <div style="font-weight:bold;font-size:12px;">👑 ${ob.name} (${ob.pos}) <span style="font-size:10px;color:#b45309;">【${ob.title}】</span></div>
+        <div style="font-size:11px;margin:2px 0;">ミ:${getRank(ob.bat)} パ:${getRank(ob.pow)} 走:${getRank(ob.spd)} 守:${getRank(ob.def)} 投:${getRank(ob.pit)} <span class="tag-growth">${ob.growth}</span></div>
+        ${alreadyOwned
+          ? `<span style="font-size:10px;color:#16a34a;font-weight:bold;">✔ 自軍に在籍中</span>`
+          : `<button class="btn-sm btn-gold" onclick="signOB(${globalIdx})">現役復帰させる (1億2,000万円)</button>`
+        }
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar"><span>👑 レジェンドOB名鑑 (${filtered.length}/${OB_LEGENDS.length}名)</span><span>資金:${formatMoney(state.money)}</span></div>
+      <div class="filter-bar">
+        <button class="btn-sm ${filterPos==='ALL'?'btn-red':''}" onclick="openOBModal('ALL')">全員(${OB_LEGENDS.length})</button>
+        <button class="btn-sm ${filterPos==='投'?'btn-red':''}" onclick="openOBModal('投')">投手</button>
+        <button class="btn-sm ${filterPos==='捕'?'btn-red':''}" onclick="openOBModal('捕')">捕手</button>
+        <button class="btn-sm ${filterPos==='内'?'btn-red':''}" onclick="openOBModal('内')">内野</button>
+        <button class="btn-sm ${filterPos==='外'?'btn-red':''}" onclick="openOBModal('外')">外野</button>
+      </div>
+      <div style="max-height:330px;overflow-y:auto;">${html}</div>
+      <div style="text-align:center;margin-top:6px;"><button class="btn-sm" onclick="hideModal()">閉じる</button></div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+function signOB(globalIdx) {
+  const ob = OB_LEGENDS[globalIdx];
+  if (state.money < 12000) { alert("資金が足りません！(必要: 1億2,000万円)"); return; }
+  playFanfare();
+  state.money -= 12000;
+  state.players.push({
+    id: Date.now(), name: ob.name, pos: ob.pos, age: 25,
+    bat: ob.bat, pow: ob.pow, spd: ob.spd, def: ob.def, pit: ob.pit,
+    growth: ob.growth, salary: ob.salary, ob: true, mlb: false, reborn: false, foreign: !!ob.foreign, exWifeInfo: "",
+    seasonHits: 0, seasonHR: 0, seasonWins: 0
+  });
+  state.tweets.unshift({ user: "球界大激震ニュース", handle: "@legend_news", text: `【衝撃】${ob.title}・${ob.name}が${state.team.name}で電撃現役復帰！！`, likes: 1650 });
+  alert(`👑 レジェンド「${ob.name}」が入団しました！`);
+  hideModal();
+  updateHeader();
+  showTab('roster');
+}
+
+// --- 他球団の実名選手トレード交渉 ---
+function openTradeModal() {
+  playClick();
+  if (state.players.length <= 5) { alert("選手が少なすぎてトレードに出せません！"); return; }
+  const rivals = TEAMS_12.filter(t => t.id !== state.team.id);
+  const targetTeam = rivals[Math.floor(Math.random() * rivals.length)];
+  const ownedNames = new Set(state.players.map(p => p.name));
+  const candidates = targetTeam.roster.filter(p => !ownedNames.has(p.name));
+  const targetPlayer = candidates[Math.floor(Math.random() * candidates.length)] || targetTeam.roster[0];
+
+  window._tradeTarget = { team: targetTeam, player: targetPlayer };
+
+  let myOptions = state.players.map((p, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding:4px 0;font-size:11px;">
+      <span>${p.name} (${p.pos}/${p.age}歳) ミ:${p.bat} パ:${p.pow} 投:${p.pit}</span>
+      <button class="btn-sm btn-blue" onclick="executeTrade(${idx})">交換申込</button>
+    </div>
+  `).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar"><span>🤝 トレード交渉 (${targetTeam.name})</span></div>
+      <div class="game-box" style="background:#dbeafe;border-left-color:#2563eb;">
+        <strong>獲得相手候補：${targetPlayer.name} (${targetPlayer.pos}/${targetPlayer.age}歳)</strong><br>
+        ミ:${getRank(targetPlayer.bat)} パ:${getRank(targetPlayer.pow)} 走:${getRank(targetPlayer.spd)} 投:${getRank(targetPlayer.pit)}
+      </div>
+      <div style="font-size:11px;font-weight:bold;margin-bottom:4px;">放出する自軍選手を選択：</div>
+      <div style="max-height:210px;overflow-y:auto;">${myOptions}</div>
+      <div style="text-align:center;margin-top:8px;">
+        <button class="btn-sm btn-gold" onclick="openTradeModal()">別の相手を探す</button>
+        <button class="btn-sm" onclick="hideModal()">交渉中止</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+function executeTrade(myIdx) {
+  const myP = state.players[myIdx];
+  const { team, player } = window._tradeTarget;
+  const myVal = myP.pos === "投" ? myP.pit : (myP.bat + myP.pow) / 2;
+  const targetVal = player.pos === "投" ? player.pit : (player.bat + player.pow) / 2;
+
+  if (myVal + 14 >= targetVal || Math.random() < 0.35) {
+    playFanfare();
+    state.players.splice(myIdx, 1);
+    state.players.push({
+      id: Date.now(), name: player.name, pos: player.pos, age: player.age,
+      bat: player.bat, pow: player.pow, spd: player.spd, def: player.def, pit: player.pit,
+      growth: player.growth, salary: player.sal, ob: false, mlb: false, reborn: false, foreign: !!player.foreign, exWifeInfo: "",
+      seasonHits: 0, seasonHR: 0, seasonWins: 0
+    });
+    state.tweets.unshift({ user: "電撃トレード速報", handle: "@trade_npb", text: `【電撃成立】${state.team.name}「${myP.name}」⇔ ${team.name}「${player.name}」の交換トレードが成立！`, likes: 740 });
+    alert(`🤝 トレード成立！「${player.name}」が加入しました！`);
+    hideModal();
+    showTab('roster');
+  } else {
+    playClick();
+    alert(`❌ 交渉決裂…${team.name}側から「戦力釣り合いが取れない」と断られました。`);
+  }
+}
+
+// --- 他球団実名選手のFA移籍市場 ---
+function openFAModal() {
+  playClick();
+  const ownedNames = new Set(state.players.map(p => p.name));
+  const otherStars = [];
+  TEAMS_12.filter(t => t.id !== state.team.id).forEach(t => {
+    t.roster.forEach(p => {
+      if (!ownedNames.has(p.name) && (p.bat >= 78 || p.pow >= 80 || p.pit >= 83)) {
+        otherStars.push({ ...p, fromTeam: t.name, fee: Math.round(p.sal * 0.65) });
+      }
+    });
+  });
+  const faList = otherStars.sort(() => 0.5 - Math.random()).slice(0, 4);
+  window._faList = faList;
+
+  let html = faList.map((f, idx) => `
+    <div class="game-box" style="background:#f3e8ff;border-left-color:#7c3aed;">
+      <div style="font-weight:bold;">🌟 ${f.name} (${f.pos}/${f.age}歳) <span style="font-size:10px;color:#5b21b6;">[前:${f.fromTeam}]</span></div>
+      <div style="font-size:11px;margin:3px 0;">ミ:${getRank(f.bat)} パ:${getRank(f.pow)} 走:${getRank(f.spd)} 投:${getRank(f.pit)} | 獲得費:${formatMoney(f.fee)}</div>
+      <button class="btn-sm btn-purple" onclick="signFA(${idx})">FA獲得オファーを出す</button>
+    </div>
+  `).join("");
+
+  document.getElementById("game-modal-inner").innerHTML = `
+    <div class="modal-box card-enter">
+      <div class="title-bar"><span>🌟 FA(フリーエージェント)宣言選手</span><span>資金:${formatMoney(state.money)}</span></div>
+      ${html}
+      <div style="text-align:center;"><button class="btn-sm" onclick="hideModal()">閉じる</button></div>
+    </div>
+  `;
+  document.getElementById("game-modal").style.display = "flex";
+}
+
+function signFA(idx) {
+  const f = window._faList[idx];
+  if (state.money < f.fee) { alert("FA獲得資金が足りません！"); return; }
+  playFanfare();
+  state.money -= f.fee;
+  state.players.push({
+    id: Date.now(), name: f.name, pos: f.pos, age: f.age,
+    bat: f.bat, pow: f.pow, spd: f.spd, def: f.def, pit: f.pit,
+    growth: f.growth, salary: f.sal, ob: false, mlb: false, reborn: false, foreign: !!f.foreign, exWifeInfo: "",
+    seasonHits: 0, seasonHR: 0, seasonWins: 0
+  });
+  state.tweets.unshift({ user: "FA移籍速報", handle: "@fa_market_jp", text: `【大型補強】${f.fromTeam}からFA宣言していた${f.name}が${state.team.name}への移籍を決断！`, likes: 880 });
+  alert(`🎉 FA選手「${f.name}」の獲得に成功しました！`);
+  hideModal();
+  updateHeader();
+  showTab('roster');
+}
+
+function upgradeFacility(type, cost) {
+  if (state.money < cost) { alert("資金不足です！"); return; }
+  playFanfare();
+  state.money -= cost;
+  if (type === 'stadium') state.stadiumLevel++;
+  if (type === 'facility') state.facilityLevel++;
+  updateHeader();
+  showTab('office');
+}
+
+function hideModal() { document.getElementById("game-modal").style.display = "none"; }
+function closeModal(e) { if (e.target.id === "game-modal") hideModal(); }
+
+function saveGame() {
+  localStorage.setItem("yakyutsuku_dx_v4_save", JSON.stringify(state));
+  alert("セーブしました！");
+}
+function loadGame() {
+  const d = localStorage.getItem("yakyutsuku_dx_v4_save");
+  if (!d) { alert("セーブデータがありません"); return; }
+  state = JSON.parse(d);
+  updateHeader();
+  showTab('home');
+  alert("ロードしました！");
+}
+function exportCSV() {
+  let csv = "名前,守備,年齢,成長型,ミート,パワー,走力,守備力,投手力,年俸(万円)\n";
+  state.players.forEach(p => {
+    csv += `${p.name},${p.pos},${p.age},${p.growth},${p.bat},${p.pow},${p.spd},${p.def},${p.pit},${p.salary}\n`;
+  });
+  document.getElementById("csv-box").value = csv;
+}
+
+updateHeader();
+showTab('home');
+</script>
+</body>
+</html>
